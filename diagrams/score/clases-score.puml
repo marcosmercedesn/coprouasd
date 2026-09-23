@@ -1,0 +1,139 @@
+@startuml clases-score
+title ORCODOM - Clases conceptuales del score financiero
+hide methods
+hide circle
+skinparam shadowing false
+skinparam class {
+  BackgroundColor #F7F7F5
+  BorderColor #294C60
+  ArrowColor #294C60
+}
+
+package "Identidad y membresías" {
+  class SocioGlobal {
+    +id
+    +documentoIdentidad
+    +estadoIdentidad
+  }
+
+  class Cooperativa {
+    +id
+    +nombre
+    +estado
+  }
+
+  class MembresiaCooperativa {
+    +id
+    +numeroSocio
+    +estado
+    +fechaIngreso
+  }
+}
+
+package "Cálculo del score" {
+  class IndicadorFinanciero {
+    +id
+    +tipo
+    +valorNormalizado
+    +periodo
+    +vigencia
+  }
+
+  class VersionModeloScore {
+    +id
+    +version
+    +estado
+    +vigenteDesde
+  }
+
+  class ParametroScore {
+    +id
+    +factor
+    +peso
+    +valorConfigurado
+  }
+
+  class CalculoScore {
+    +id
+    +puntaje
+    +categoria
+    +nivelConfianza
+    +calculadoEn
+    +motivo
+  }
+
+  class SubpuntajeScore {
+    +id
+    +factor
+    +valor
+    +contribucion
+  }
+
+  class FactorExplicativo {
+    +id
+    +tipo
+    +mensaje
+    +impacto
+  }
+
+  class RecomendacionScore {
+    +id
+    +mensaje
+    +prioridad
+  }
+}
+
+package "Control y derechos" {
+  class ConsultaScore {
+    +id
+    +actor
+    +organizacion
+    +finalidad
+    +consultadoEn
+  }
+
+  class ReclamacionScore {
+    +id
+    +motivo
+    +estado
+    +resolucion
+  }
+
+  class ConsentimientoScore {
+    +id
+    +destinatario
+    +finalidad
+    +vigenteHasta
+    +revocadoEn
+  }
+}
+
+SocioGlobal "1" -- "0..*" MembresiaCooperativa : mantiene
+Cooperativa "1" -- "0..*" MembresiaCooperativa : registra
+MembresiaCooperativa "1" -- "0..*" IndicadorFinanciero : genera
+
+VersionModeloScore "1" *-- "1..*" ParametroScore : define
+VersionModeloScore "1" -- "0..*" CalculoScore : produce
+SocioGlobal "1" -- "0..*" CalculoScore : recibe
+CalculoScore "1" *-- "1..*" SubpuntajeScore : contiene
+CalculoScore "1" *-- "0..*" FactorExplicativo : explica
+FactorExplicativo "1" -- "0..*" RecomendacionScore : orienta
+IndicadorFinanciero "1..*" --> "0..*" CalculoScore : sustenta
+
+SocioGlobal "1" -- "0..*" ConsultaScore : es consultado
+CalculoScore "1" -- "0..*" ConsultaScore : resultado mostrado
+SocioGlobal "1" -- "0..*" ReclamacionScore : presenta
+CalculoScore "1" -- "0..*" ReclamacionScore : impugna
+SocioGlobal "1" -- "0..*" ConsentimientoScore : autoriza
+ConsentimientoScore "0..1" -- "0..*" ConsultaScore : habilita
+
+note right of CalculoScore
+  Instantánea inmutable.
+  Conserva versión y datos de corte.
+end note
+
+note bottom of IndicadorFinanciero
+  Comparte señales autorizadas,
+  no el expediente completo.
+end note
+@enduml

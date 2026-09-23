@@ -1,0 +1,73 @@
+@startuml casos-uso-score
+title ORCODOM - Casos de uso del score financiero
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor #F7F7F5
+  BorderColor #294C60
+  ArrowColor #294C60
+}
+
+actor Socio
+actor "Empleado autorizado" as Empleado
+actor "Analista de crédito" as Analista
+actor "Asesor del socio" as Asesor
+actor Auditor
+actor "Administrador de la plataforma" as Administrador
+actor "Entidad externa acreditada\n(fase futura)" as EntidadExterna
+
+Analista --|> Empleado
+Asesor --|> Empleado
+
+rectangle "Módulo de score de ORCODOM" {
+  usecase "Consultar score propio" as UC01
+  usecase "Ver factores y\nrecomendaciones" as UC02
+  usecase "Solicitar corrección\nde datos" as UC03
+  usecase "Consultar score\nde un socio" as UC04
+  usecase "Usar score en evaluación\nde crédito" as UC05
+  usecase "Asesorar al socio" as UC06
+  usecase "Calcular o recalcular\nel score" as UC07
+  usecase "Consolidar indicadores\nautorizados" as UC08
+  usecase "Auditar consultas, cálculos\ny decisiones" as UC09
+  usecase "Gestionar versiones\ndel modelo" as UC10
+
+  rectangle "Evolución futura" {
+    usecase "Autorizar consulta externa" as UC11
+    usecase "Emitir certificado\nverificable" as UC12
+    usecase "Consultar score\nmediante API" as UC13
+  }
+}
+
+Socio --> UC01
+Socio --> UC02
+Socio --> UC03
+Socio --> UC11
+Socio --> UC12
+
+Empleado --> UC04
+Analista --> UC05
+Asesor --> UC06
+Auditor --> UC09
+Administrador --> UC07
+Administrador --> UC10
+EntidadExterna --> UC13
+
+UC01 .> UC02 : <<include>>
+UC04 .> UC02 : <<include>>
+UC05 .> UC04 : <<include>>
+UC06 .> UC04 : <<include>>
+UC07 .> UC08 : <<include>>
+UC13 .> UC11 : <<include>>
+
+note bottom of UC04
+  Solo para socios vinculados con la cooperativa.
+  No revela datos ni nombres de otras entidades.
+end note
+
+note bottom of UC05
+  El score apoya la decisión;
+  no sustituye la revisión humana.
+end note
+@enduml
