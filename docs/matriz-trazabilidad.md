@@ -6,13 +6,13 @@ Relacionar las necesidades con requisitos, casos de uso, modelos y pruebas. La m
 
 | Objetivo/capacidad | Requisitos | Caso de uso | Diagrama o diseño | Pruebas |
 |---|---|---|---|---|
-| CAP-01 Identidad y membresía | RF-010 a RF-016 | CU-02, CU-03 | contexto, casos de uso, clases, ER | CP-001 a CP-004 |
-| CAP-02 Aportes y ahorros | RF-020 a RF-026 | CU-04 a CU-07 | actividad de ahorro, clases, ER | CP-005 a CP-008 |
-| CAP-03 Préstamos | RF-030 a RF-041 | CU-08 a CU-12 | actividad, secuencia, estados, clases, ER | CP-009 a CP-015 |
-| CAP-04 Score | RF-050 a RF-057 | CU-13, CU-14 | diagramas especializados de score | CP-015 a CP-018 |
-| CAP-05 Acceso multiempresa | RF-001 a RF-005; RNF-001 a RNF-004 | CU-01, CU-15 | componentes y despliegue | CP-004, seguridad |
-| CAP-06 Trazabilidad | RF-060 a RF-065; RNF-005, RNF-006 | CU-15 | componentes, clases y ER | CP-008, CP-019 |
-| CAP-07 Experiencia de usuario | RF-070 a RF-073; RNF-011 a RNF-013; RNF-019 a RNF-022 | CU-01 a CU-15 | prototipo y sistema de diseño | CP-020, pruebas visuales y de temas |
+| CAP-01 Identidad y membresía | RF-010 a RF-016 | CU-02, CU-03 | modelos `Person` y `Membership`; Livewire | CP-001 a CP-004; `ApplicationTest` |
+| CAP-02 Aportes y ahorros | RF-020 a RF-026 | CU-04 a CU-07 | `SavingsService`; movimientos y reversos | CP-005 a CP-008; prueba de inmutabilidad |
+| CAP-03 Préstamos | RF-030 a RF-041 | CU-08 a CU-12 | `LoanService`; cuotas y pagos | CP-009 a CP-015; prueba vertical de crédito |
+| CAP-04 Score | RF-050 a RF-057 | CU-13, CU-14 | `ScoreService`, versiones e instantáneas | CP-015 a CP-018; prueba de explicabilidad |
+| CAP-05 Acceso multiempresa | RF-001 a RF-005; RNF-001 a RNF-004 | CU-01, CU-15 | middleware de roles y `BelongsToCooperative` | prueba negativa de acceso cruzado |
+| CAP-06 Trazabilidad | RF-060 a RF-065; RNF-005, RNF-006 | CU-15 | `AuditService`, PDF y CSV | CP-008, CP-019; pruebas de PDF |
+| CAP-07 Experiencia de usuario | RF-070 a RF-073; RNF-011 a RNF-013; RNF-019 a RNF-022 | CU-01 a CU-15 | dashboards, sistema visual y temas | CP-020; Playwright escritorio/móvil |
 
 ## 2. Reglas críticas
 
@@ -30,8 +30,9 @@ Relacionar las necesidades con requisitos, casos de uso, modelos y pruebas. La m
 
 - Todos los requisitos esenciales del núcleo aparecen en al menos una fila de capacidad.
 - Los requisitos no funcionales de accesibilidad se verifican en CP-020.
-- Los dashboards por rol y ambos temas se verificarán con pruebas de permisos, contraste, persistencia y comparación visual en escritorio y móvil.
-- Rendimiento, recuperación y compatibilidad requieren un ambiente implementado; se mantienen como criterios para una fase posterior.
+- Los dashboards por rol, temas y navegación responsiva fueron verificados en navegador real en escritorio y móvil.
+- El aislamiento, los servicios financieros, el score, el portal del socio y los PDF tienen cobertura automatizada.
+- Rendimiento a carga, restauración destructiva y compatibilidad exhaustiva entre navegadores permanecen como pruebas de aceptación del entorno final.
 - El detalle de SCO-F, SCO-NF y SCO-RN se traza dentro de la [especificación técnica del score](especificacion-score-socio.md) y sus diagramas especializados.
 
 ## 4. Control de cambios

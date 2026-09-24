@@ -24,6 +24,7 @@ documents=(
   "$ROOT/docs/plan-proyecto-sdlc.md"
   "$ROOT/docs/plan-ejecucion-implementacion.md"
   "$ROOT/docs/registro-decisiones-implementacion.md"
+  "$ROOT/docs/implementacion-del-sistema.md"
   "$ROOT/docs/investigacion-simulada.md"
   "$ROOT/docs/analisis-del-sistema.md"
   "$ROOT/docs/especificacion-requisitos.md"

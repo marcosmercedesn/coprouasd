@@ -19,6 +19,7 @@ La sección, el profesor y la fecha exacta de entrega permanecen pendientes de c
 | [Plan del proyecto y SDLC](docs/plan-proyecto-sdlc.md) | Metodología, fases, entregables, cronograma y responsabilidades. |
 | [Plan de ejecución de la implementación](docs/plan-ejecucion-implementacion.md) | Ruta desde el análisis hasta un MVP codificado, probado y desplegado. |
 | [Registro de decisiones de implementación](docs/registro-decisiones-implementacion.md) | Línea base técnica, dudas aclaradas, riesgos aceptados y pendientes externos. |
+| [Implementación del sistema](docs/implementacion-del-sistema.md) | Arquitectura construida, módulos, instalación, pruebas, respaldo y despliegue. |
 | [Análisis del sistema](docs/analisis-del-sistema.md) | Contexto, procesos, reglas, alcance y modelo conceptual. |
 | [Especificación de requisitos](docs/especificacion-requisitos.md) | Requisitos funcionales, no funcionales, interfaces y restricciones. |
 | [Casos de uso](docs/especificacion-casos-uso.md) | Catálogo y especificaciones detalladas de los flujos prioritarios. |
@@ -41,6 +42,7 @@ La sección, el profesor y la fecha exacta de entrega permanecen pendientes de c
 - [Fuentes normativas](docs/referencias/README.md)
 - [Inventario de diagramas](diagrams/README.md)
 - [Prototipo navegable](prototype/index.html)
+- [Aplicación funcional](application/README.md)
 
 ## Generación
 
