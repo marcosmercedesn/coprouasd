@@ -1,0 +1,33 @@
+@startuml secuencia-solicitud-prestamo
+title ORCODOM - Secuencia de solicitud y aprobación de préstamo
+skinparam shadowing false
+autonumber
+
+actor Socio
+boundary "Portal" as Portal
+control "Aplicación de crédito" as App
+control "Motor de políticas" as Politicas
+control "Servicio de score" as Score
+database "Repositorio" as DB
+actor Analista
+actor Aprobador
+
+Socio -> Portal : presentarSolicitud(datos, documentos)
+Portal -> App : crearSolicitud(comando)
+App -> Politicas : validarAdmisión(producto, membresía)
+Politicas --> App : resultado
+App -> DB : guardar solicitud presentada
+App --> Portal : número y estado
+Analista -> App : abrir expediente
+App -> Score : consultarResultadoAutorizado(persona, finalidad)
+Score --> App : puntaje/confianza/factores
+App --> Analista : expediente y evaluación
+Analista -> App : registrarRecomendación(criterios)
+App -> DB : guardar evaluación e instantánea
+App --> Aprobador : tarea de decisión
+Aprobador -> App : decidir(aprobación, motivo)
+App -> Politicas : validarFacultadYSegregación()
+Politicas --> App : autorizado
+App -> DB : congelar condiciones y guardar decisión
+App --> Socio : notificar decisión
+@enduml

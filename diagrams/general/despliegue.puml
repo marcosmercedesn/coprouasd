@@ -1,0 +1,36 @@
+@startuml despliegue
+title ORCODOM - Despliegue propuesto para demostración
+skinparam shadowing false
+
+node "Dispositivo del usuario" as Cliente {
+  artifact "Navegador moderno" as Browser
+}
+cloud Internet
+node "VPS DigitalOcean" as VPS {
+  node "Proxy HTTPS" as Proxy
+  node "Aplicación Laravel" as App
+  node "Trabajador de colas" as Worker
+  database "PostgreSQL" as DB
+  folder "Archivos de aplicación" as Files
+}
+cloud "Correo simulado o\nproveedor transaccional" as Mail
+node "Almacenamiento separado" as Backup {
+  folder "Respaldos cifrados" as Copies
+}
+
+Browser --> Internet : HTTPS
+Internet --> Proxy : 443
+Proxy --> App : HTTP interno
+App --> DB : conexión privada TLS
+App --> Files
+App --> Worker : cola
+Worker --> DB
+Worker --> Mail : TLS
+DB --> Copies : respaldo cifrado
+Files --> Copies : respaldo cifrado
+
+note right of VPS
+  Desarrollo y demostración usan
+  bases, secretos y credenciales separados.
+end note
+@enduml

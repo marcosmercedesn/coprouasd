@@ -1,0 +1,24 @@
+@startuml estados-solicitud-prestamo
+title ORCODOM - Estados de una solicitud de préstamo
+skinparam shadowing false
+
+[*] --> Borrador
+Borrador --> Presentada : presentar [datos válidos]
+Borrador --> Cancelada : cancelar
+Presentada --> EnAnalisis : asignar analista
+EnAnalisis --> RequiereInformacion : solicitar evidencia
+RequiereInformacion --> EnAnalisis : completar expediente
+RequiereInformacion --> Cancelada : vencer plazo / desistir
+EnAnalisis --> Recomendada : cerrar evaluación
+Recomendada --> Aprobada : aprobar [facultad y segregación]
+Recomendada --> Rechazada : rechazar [motivo]
+Recomendada --> EnAnalisis : devolver
+Aprobada --> Desembolsada : confirmar desembolso
+Aprobada --> Cancelada : vencer oferta / desistir
+Rechazada --> [*]
+Cancelada --> [*]
+Desembolsada --> [*]
+
+state EnAnalisis as "En análisis"
+state RequiereInformacion as "Requiere información"
+@enduml

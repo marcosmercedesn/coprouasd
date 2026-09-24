@@ -1,0 +1,49 @@
+@startuml dfd-nivel-1
+title ORCODOM - Diagrama de flujo de datos nivel 1
+left to right direction
+skinparam shadowing false
+skinparam rectangle {
+	BackgroundColor #F8F7F2
+	BorderColor #315D64
+}
+skinparam database {
+	BackgroundColor #EEF4ED
+	BorderColor #315D64
+}
+
+actor Socio
+actor Empleado
+actor Auditor
+rectangle "1. Gestionar\nidentidad y membresía" as P1
+rectangle "2. Gestionar\nahorros y aportes" as P2
+rectangle "3. Gestionar\npréstamos y pagos" as P3
+rectangle "4. Calcular y\nconsultar score" as P4
+rectangle "5. Auditar y\nreportar" as P5
+
+database "D1 Identidad y\nmembresías" as D1
+database "D2 Productos y\ncuentas" as D2
+database "D3 Créditos y\npagos" as D3
+database "D4 Score y\nversiones" as D4
+database "D5 Auditoría y\ndocumentos" as D5
+
+Socio --> P1 : solicitud y documentos
+P1 --> Socio : estado de afiliación
+P1 <--> D1 : expediente y membresía
+Empleado --> P2 : operación autorizada
+P2 <--> D2 : cuenta y movimiento
+P2 --> P4 : indicador financiero
+Socio --> P3 : solicitud / pago
+Empleado --> P3 : evaluación / decisión
+P3 <--> D3 : solicitud, préstamo y cuota
+P3 --> P4 : indicador crediticio
+Socio --> P4 : consulta / reclamación
+P4 <--> D1 : vínculo global autorizado
+P4 <--> D4 : cálculo y modelo
+P1 --> P5 : evento
+P2 --> P5 : evento
+P3 --> P5 : evento
+P4 --> P5 : evento
+P5 <--> D5 : evidencia
+Auditor --> P5 : consulta y filtros
+P5 --> Auditor : reporte auditable
+@enduml

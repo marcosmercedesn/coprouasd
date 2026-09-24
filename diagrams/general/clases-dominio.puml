@@ -1,0 +1,122 @@
+@startuml clases-dominio
+title ORCODOM - Clases conceptuales del dominio
+hide methods
+skinparam shadowing false
+skinparam class {
+	BackgroundColor #F7F7F2
+	BorderColor #234E52
+	ArrowColor #234E52
+}
+
+class Cooperativa {
+	id
+	nombre
+	estado
+}
+class PersonaGlobal {
+	id
+	documentoNormalizado
+	estadoVerificación
+}
+class Membresia {
+	id
+	número
+	estado
+	fechaIngreso
+}
+class Usuario {
+	id
+	correo
+	estado
+}
+class AsignacionRol {
+	rol
+	vigencia
+}
+class ProductoFinanciero {
+	id
+	tipo
+	versión
+	vigencia
+}
+class CuentaAhorro {
+	id
+	número
+	estado
+	saldoDisponible
+}
+class Movimiento {
+	id
+	tipo
+	monto
+	estado
+	fechaEfectiva
+}
+class SolicitudPrestamo {
+	id
+	monto
+	plazo
+	estado
+}
+class EvaluacionCredito {
+	capacidadPago
+	recomendación
+	fecha
+}
+class Prestamo {
+	id
+	capital
+	tasa
+	estado
+}
+class Cuota {
+	número
+	vencimiento
+	capital
+	interés
+	estado
+}
+class Pago {
+	id
+	monto
+	fecha
+}
+class CalculoScore {
+	id
+	puntaje
+	categoría
+	confianza
+	versión
+}
+class Documento {
+	id
+	tipo
+	versión
+	estado
+}
+class EventoAuditoria {
+	id
+	acción
+	fecha
+	resultado
+	finalidad
+}
+
+PersonaGlobal "1" -- "0..*" Membresia
+Cooperativa "1" -- "0..*" Membresia
+PersonaGlobal "1" -- "0..1" Usuario
+Usuario "1" -- "0..*" AsignacionRol
+Cooperativa "1" -- "0..*" AsignacionRol
+Cooperativa "1" -- "0..*" ProductoFinanciero
+Membresia "1" -- "0..*" CuentaAhorro
+CuentaAhorro "1" *-- "0..*" Movimiento
+Membresia "1" -- "0..*" SolicitudPrestamo
+ProductoFinanciero "1" -- "0..*" SolicitudPrestamo
+SolicitudPrestamo "1" -- "0..1" EvaluacionCredito
+SolicitudPrestamo "1" -- "0..1" Prestamo
+Prestamo "1" *-- "1..*" Cuota
+Prestamo "1" -- "0..*" Pago
+PersonaGlobal "1" -- "0..*" CalculoScore
+Membresia "1" -- "0..*" Documento
+Usuario "1" -- "0..*" EventoAuditoria
+@enduml

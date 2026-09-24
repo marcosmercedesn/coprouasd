@@ -1,0 +1,39 @@
+@startuml componentes
+title ORCODOM - Diagrama de componentes
+skinparam componentStyle rectangle
+skinparam shadowing false
+
+component "Interfaz web\nLivewire" as Web
+component "Identidad y acceso" as IAM
+component "Organizaciones\ny membresías" as Miembros
+component "Ahorros y caja" as Ahorros
+component "Créditos y cobranza" as Creditos
+component "Motor de score" as Score
+component "Documentos y\nnotificaciones" as Docs
+component "Reportes y auditoría" as Auditoria
+component "Trabajador de colas" as Colas
+database PostgreSQL
+folder "Archivos protegidos" as Archivos
+cloud "Correo / banco /\nreguladores simulados" as Externos
+
+Web --> IAM
+Web --> Miembros
+Web --> Ahorros
+Web --> Creditos
+Web --> Score
+Miembros --> PostgreSQL
+Ahorros --> PostgreSQL
+Creditos --> PostgreSQL
+Score --> PostgreSQL
+Auditoria --> PostgreSQL
+Docs --> Archivos
+Ahorros --> Colas : eventos
+Creditos --> Colas : eventos
+Colas --> Score
+Colas --> Docs
+Docs --> Externos
+Miembros --> Auditoria
+Ahorros --> Auditoria
+Creditos --> Auditoria
+Score --> Auditoria
+@enduml

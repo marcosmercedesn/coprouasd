@@ -1,0 +1,39 @@
+@startuml actividad-prestamo
+title ORCODOM - Proceso de préstamo (actividad con carriles)
+skinparam shadowing false
+
+|Socio|
+start
+:Simular monto y plazo;
+:Completar y presentar solicitud;
+|Sistema|
+:Validar membresía, producto y expediente;
+if (¿Admisible?) then (sí)
+  :Asignar solicitud;
+  |Analista de crédito|
+  :Revisar documentos, capacidad,\nhistorial y score;
+  if (¿Falta información?) then (sí)
+    :Solicitar información;
+    |Socio|
+    :Completar expediente;
+    |Analista de crédito|
+  endif
+  :Registrar recomendación;
+  |Gerente / aprobador|
+  :Revisar evaluación y facultad;
+  if (¿Aprobada?) then (sí)
+    |Sistema|
+    :Congelar condiciones y generar plan;
+    |Cajero autorizado|
+    :Registrar desembolso simulado;
+    |Sistema|
+    :Activar préstamo, auditar y notificar;
+  else (no)
+    |Sistema|
+    :Registrar motivos y notificar rechazo;
+  endif
+else (no)
+  :Explicar reglas incumplidas;
+endif
+stop
+@enduml

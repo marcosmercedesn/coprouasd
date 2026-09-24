@@ -301,7 +301,13 @@ No se documentará una evaluación individual como parte del producto. El equipo
 
 **Respuesta:**
 
-La cantidad de integrantes está pendiente de registrar. Todos los miembros actuarán de forma multifuncional y podrán participar en análisis, documentación, diagramación, desarrollo, pruebas y revisión. Las responsabilidades podrán rotar según las necesidades de cada entrega.
+El equipo está integrado por tres estudiantes:
+
+- Adalberto Valdez Peña, matrícula 100613265.
+- Yerik J. Jiménez, matrícula 100509159.
+- Marcos Mercedes Núñez, matrícula DE7923.
+
+Todos los miembros actuarán de forma multifuncional y podrán participar en análisis, documentación, diagramación, desarrollo, pruebas y revisión. Las responsabilidades podrán rotar según las necesidades de cada entrega.
 
 ### 24. ¿Cómo está organizado el tablero de Trello?
 
@@ -477,12 +483,11 @@ Usar esta tabla para resumir las respuestas marcadas como **Por definir**.
 
 | Número | Decisión pendiente | Responsable | Fecha objetivo | Estado |
 |---:|---|---|---|---|
-| 23 | Registrar la cantidad de integrantes del equipo | Equipo del proyecto | Antes de aprobar el cuestionario | Pendiente |
 | 35 | Fijar las versiones exactas del stack | Equipo técnico | Inicio de la implementación | Pendiente |
 
 ## Aprobación del cuestionario
 
 - **Revisado por:** Equipo del proyecto y GitHub Copilot
 - **Fecha de revisión:** 23 de septiembre de 2026
-- **Aprobado para iniciar la documentación:** Pendiente de confirmación del equipo
-- **Observaciones finales:** El cuestionario contiene decisiones suficientes para iniciar el manifiesto, el análisis y la planificación. La cantidad de integrantes y las versiones exactas del stack permanecen pendientes y no bloquean la fase documental.
+- **Aprobado para iniciar la documentación:** Sí
+- **Observaciones finales:** El núcleo académico priorizado comprende socios, ahorros, préstamos y score financiero. La entrega incluirá documentos Markdown vinculados, diagramas, maquetas navegables sin backend y un PDF maestro. Las versiones exactas del stack permanecen pendientes y no bloquean la fase documental.

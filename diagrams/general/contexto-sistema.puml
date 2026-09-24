@@ -1,0 +1,39 @@
+@startuml contexto-sistema
+title ORCODOM - Diagrama de contexto
+left to right direction
+skinparam shadowing false
+skinparam rectangle {
+  BackgroundColor #F7F7F2
+  BorderColor #234E52
+}
+skinparam actor {
+  BorderColor #1F2937
+  BackgroundColor #FFFFFF
+}
+
+actor Socio
+actor "Personal de la\ncooperativa" as Personal
+actor "Administrador de\nplataforma" as Admin
+rectangle "Banco / estado\nde cuenta" as Banco
+rectangle "IDECOOP / UAF" as Regulador
+rectangle "Servicio de correo" as Correo
+
+rectangle "ORCODOM\nPlataforma multiempresa" as Sistema
+
+Socio --> Sistema : solicitudes, consultas, reclamos
+Sistema --> Socio : saldos, estados, score, documentos
+Personal --> Sistema : operaciones, decisiones, configuración
+Sistema --> Personal : expedientes, alertas, reportes
+Admin --> Sistema : operación técnica y versiones
+Banco --> Sistema : referencias y archivos simulados
+Sistema --> Banco : conciliación / pagos futuros
+Sistema --> Regulador : informes exportables
+Regulador --> Sistema : criterios e inspección externa
+Sistema --> Correo : notificaciones
+Correo --> Socio : mensajes
+
+note bottom of Sistema
+  No ejecuta transferencias reales ni remisiones
+  regulatorias automáticas en el alcance académico.
+end note
+@enduml

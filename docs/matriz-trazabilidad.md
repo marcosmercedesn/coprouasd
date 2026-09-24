@@ -1,0 +1,37 @@
+# Matriz de trazabilidad
+
+## 1. Propósito
+
+Relacionar las necesidades con requisitos, casos de uso, modelos y pruebas. La matriz cubre el núcleo académico; los requisitos secundarios permanecen en su catálogo y se ampliarán al implementarse.
+
+| Objetivo/capacidad | Requisitos | Caso de uso | Diagrama o diseño | Pruebas |
+|---|---|---|---|---|
+| CAP-01 Identidad y membresía | RF-010 a RF-016 | CU-02, CU-03 | contexto, casos de uso, clases, ER | CP-001 a CP-004 |
+| CAP-02 Aportes y ahorros | RF-020 a RF-026 | CU-04 a CU-07 | actividad de ahorro, clases, ER | CP-005 a CP-008 |
+| CAP-03 Préstamos | RF-030 a RF-041 | CU-08 a CU-12 | actividad, secuencia, estados, clases, ER | CP-009 a CP-015 |
+| CAP-04 Score | RF-050 a RF-057 | CU-13, CU-14 | diagramas especializados de score | CP-015 a CP-018 |
+| CAP-05 Acceso multiempresa | RF-001 a RF-005; RNF-001 a RNF-004 | CU-01, CU-15 | componentes y despliegue | CP-004, seguridad |
+| CAP-06 Trazabilidad | RF-060 a RF-065; RNF-005, RNF-006 | CU-15 | componentes, clases y ER | CP-008, CP-019 |
+
+## 2. Reglas críticas
+
+| Regla | Requisitos que la implementan | Verificación |
+|---|---|---|
+| RN-001 Aislamiento por cooperativa | RF-003, RF-004, RF-054, RF-055 | CP-004, CP-017 |
+| RN-002 Persona global y membresías | RF-011 a RF-013, RF-050 | CP-002, CP-003 |
+| RN-003 Corrección por reverso | RF-024, RNF-005 | CP-008, CP-019 |
+| RN-004 Reglas versionadas | RF-030, RF-037, RNF-014, RNF-015 | CP-012, CP-013 |
+| RN-005 Segregación de funciones | RF-034 a RF-036 | CP-011 |
+| RN-009 Score no decide solo | RF-033, RF-035, RF-051 | CP-016, CP-017 |
+| RN-011 Datos insuficientes | RF-052 | CP-016 |
+
+## 3. Cobertura
+
+- Todos los requisitos esenciales del núcleo aparecen en al menos una fila de capacidad.
+- Los requisitos no funcionales de accesibilidad se verifican en CP-020.
+- Rendimiento, recuperación y compatibilidad requieren un ambiente implementado; se mantienen como criterios para una fase posterior.
+- El detalle de SCO-F, SCO-NF y SCO-RN se traza dentro de la [especificación técnica del score](especificacion-score-socio.md) y sus diagramas especializados.
+
+## 4. Control de cambios
+
+Al agregar o modificar un requisito esencial se deberá actualizar en la misma revisión su caso de uso, diagrama afectado, prueba y fila de esta matriz.
