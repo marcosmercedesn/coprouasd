@@ -32,18 +32,19 @@ El contenido fue elaborado específicamente para ORCODOM a partir de decisiones 
 1. Visión del producto.
 2. Manifiesto del proyecto.
 3. Plan del proyecto y ciclo de vida.
-4. Investigación y validación simulada.
-5. Análisis del sistema.
-6. Especificación de requisitos.
-7. Especificación de casos de uso.
-8. Arquitectura y diseño de datos.
-9. Prototipo de interfaz.
-10. Score financiero del socio.
-11. Riesgos, seguridad y calidad.
-12. Plan de pruebas.
-13. Matriz de trazabilidad.
-14. Glosario.
-15. Marco regulatorio y referencias.
+4. Plan y decisiones de implementación.
+5. Investigación y validación simulada.
+6. Análisis del sistema.
+7. Especificación de requisitos.
+8. Especificación de casos de uso.
+9. Arquitectura y diseño de datos.
+10. Prototipo de interfaz.
+11. Score financiero del socio.
+12. Riesgos, seguridad y calidad.
+13. Plan de pruebas.
+14. Matriz de trazabilidad.
+15. Glosario.
+16. Marco regulatorio y referencias.
 
 # Conclusiones generales
 

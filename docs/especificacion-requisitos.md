@@ -85,6 +85,15 @@
 | RF-064 | El sistema deberá validar importaciones y mostrar una vista previa y errores antes de aplicarlas. | Futuro |
 | RF-065 | El sistema deberá auditar exportaciones sensibles. | Importante |
 
+### Experiencia de usuario
+
+| ID | Requisito | Prioridad |
+|---|---|---|
+| RF-070 | El sistema deberá mostrar después del inicio de sesión un dashboard correspondiente al rol y a la cooperativa activa. | Esencial |
+| RF-071 | Cada dashboard deberá presentar únicamente indicadores, alertas, tareas y accesos autorizados para el usuario. | Esencial |
+| RF-072 | El usuario deberá poder alternar entre tema claro y tema oscuro desde cualquier pantalla autenticada. | Esencial |
+| RF-073 | El sistema deberá utilizar inicialmente la preferencia de color del dispositivo y conservar después la selección explícita del usuario. | Importante |
+
 ## 3. Requisitos no funcionales
 
 | ID | Categoría | Requisito verificable |
@@ -107,12 +116,16 @@
 | RNF-016 | Localización | Toda interfaz, mensaje y documento generado deberá estar en español. |
 | RNF-017 | Datos | Desarrollo, pruebas y demostraciones deberán utilizar solo datos ficticios o anonimizados. |
 | RNF-018 | Resiliencia | Un fallo de recálculo del score no deberá revertir la operación financiera confirmada que originó el evento. |
+| RNF-019 | Consistencia visual | La interfaz deberá utilizar un sistema de diseño propio con tokens compartidos de color, tipografía, espaciado, elevación, bordes, iconografía y estados interactivos. |
+| RNF-020 | Calidad de experiencia | Los flujos esenciales deberán mantener jerarquía clara, densidad adecuada, retroalimentación inmediata y acciones predecibles, sin elementos decorativos que compitan con la tarea. |
+| RNF-021 | Temas | Los temas claro y oscuro deberán mantener contraste WCAG 2.1 AA, legibilidad y equivalencia funcional en los componentes esenciales. |
+| RNF-022 | Movimiento | Las transiciones deberán ser breves, funcionales y respetar `prefers-reduced-motion`. |
 
 ## 4. Interfaces externas
 
 | ID | Interfaz | Especificación inicial |
 |---|---|---|
-| RI-001 | Navegador web | Interfaz responsiva para escritorio y móvil. |
+| RI-001 | Navegador web | Interfaz responsiva para escritorio y móvil, con dashboard inicial y temas claro y oscuro. |
 | RI-002 | Correo | Adaptador simulado para verificación, avisos y recuperación. |
 | RI-003 | Archivos | Entrada CSV/XLSX y salida PDF/CSV/XLSX con autorización. |
 | RI-004 | Banco | Registro y conciliación manual; sin transferencia real. |
@@ -125,6 +138,7 @@
 - Sin credenciales bancarias, números completos de tarjeta ni códigos de seguridad.
 - Sin decisiones adversas basadas exclusivamente en el score.
 - Sin valores legales rígidos hasta confirmar norma, vigencia y aplicabilidad.
+- Identidad visual propia de ORCODOM; la aspiración de calidad asociada con productos de Apple no autoriza copiar sus pantallas, activos, marcas o recursos propietarios.
 
 ## 6. Criterios globales de aceptación
 
@@ -134,6 +148,8 @@
 4. Un usuario con funciones incompatibles no puede completar el desembolso.
 5. Un socio con varias membresías ve un score único, mientras la cooperativa no ve el detalle ajeno.
 6. Toda corrección financiera se realiza mediante un evento nuevo y trazable.
+7. Cada rol inicia en un dashboard que solo muestra información y acciones autorizadas.
+8. Los flujos esenciales funcionan en temas claro y oscuro sin pérdida de contraste, contenido ni funcionalidad.
 
 ## 7. Trazabilidad
 

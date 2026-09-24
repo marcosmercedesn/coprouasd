@@ -16,9 +16,15 @@ Se abre desde [prototype/index.html](../prototype/index.html) y contiene vistas 
 - Tablas desplazables y paneles de una columna en pantallas estrechas.
 - Botones con iconos reconocibles y nombres accesibles.
 
-## 3. Tablero operativo
+### Dirección para la implementación
 
-El inicio resume socios, ahorros, cartera y cuotas vencidas. También presenta solicitudes y tareas pendientes para favorecer recorridos frecuentes sin convertir la pantalla en un informe exhaustivo.
+La aplicación funcional elevará esta maqueta a un sistema de diseño propio de ORCODOM con acabado profesional y competitivo. Tomará como referencia principios de calidad asociados con interfaces premium: claridad, jerarquía visual, consistencia, precisión, simplicidad, retroalimentación inmediata y movimiento sobrio. Esta referencia no implica copiar la interfaz, identidad, activos ni componentes propietarios de Apple.
+
+Todas las pantallas autenticadas estarán disponibles en temas claro y oscuro. La aplicación respetará inicialmente la preferencia del dispositivo, permitirá cambiarla manualmente y conservará la selección del usuario sin sacrificar contraste ni legibilidad.
+
+## 3. Tableros por rol
+
+El dashboard será la pantalla inicial después de autenticar. Su contenido cambiará según el rol y la cooperativa activa, mostrando solo indicadores, alertas, tareas pendientes y accesos autorizados. El tablero administrativo de la maqueta resume socios, ahorros, cartera y cuotas vencidas sin convertirse en un informe exhaustivo.
 
 ![Prototipo del tablero de ORCODOM](images/prototipo-inicio.png)
 

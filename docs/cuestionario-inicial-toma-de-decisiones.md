@@ -12,6 +12,8 @@
 
 > Cuando una decisión todavía no haya sido tomada, escribir **Por definir** e indicar, si es posible, quién debe decidirla y en qué fecha.
 
+> **Actualización del 23 de septiembre de 2026:** las decisiones específicas para la construcción del MVP se encuentran en el [registro de decisiones para la implementación](registro-decisiones-implementacion.md). Cuando una respuesta de este cuestionario inicial difiera de ese registro posterior, prevalece el registro de implementación.
+
 ## 1. Alcance y actores
 
 ### 1. ¿La aplicación administrará una sola cooperativa universitaria o múltiples cooperativas?

@@ -21,18 +21,11 @@ Al finalizar la implementación, un usuario autorizado deberá poder completar e
 
 Este recorrido vertical será el primer hito funcional porque permite comprobar conjuntamente arquitectura, seguridad, persistencia, reglas de negocio, API e interfaz.
 
-## 3. Decisiones técnicas iniciales
+## 3. Decisiones técnicas aprobadas
 
-Antes de programar se deberán confirmar y registrar las siguientes decisiones:
+La implementación utilizará Laravel, Blade, Livewire y PostgreSQL bajo un monolito modular. El sistema será multiempresa desde el MVP, utilizará una base compartida con `cooperativa_id`, autenticación por correo y contraseña, migraciones versionadas y contenedores Docker.
 
-- Stack de frontend, backend y base de datos.
-- Estrategia de autenticación y autorización por roles.
-- Modelo de aislamiento de datos entre cooperativas.
-- Entornos de desarrollo, prueba y demostración.
-- Convenciones de ramas, revisiones y gestión de incidencias.
-- Responsables por módulo y mecanismo de integración.
-
-Como línea base se propone una aplicación web con frontend moderno, API de backend, PostgreSQL, migraciones versionadas y contenedores Docker. La selección definitiva deberá favorecer tecnologías que el equipo pueda implementar y defender durante el semestre.
+El detalle, las dudas aclaradas, los riesgos aceptados y los asuntos externos pendientes se conservan en el [registro de decisiones para la implementación](registro-decisiones-implementacion.md), que constituye la línea base técnica aprobada el 23 de septiembre de 2026.
 
 ## 4. Alcance funcional prioritario
 
@@ -118,7 +111,7 @@ Las capacidades P3 no deben desplazar los recorridos P1 requeridos para demostra
 
 ## 6. Estrategia de construcción
 
-El trabajo se realizará mediante incrementos verticales. Cada incremento deberá incluir, cuando corresponda:
+GitHub Copilot realizará la implementación integral mediante incrementos verticales y mantendrá el sistema ejecutable durante la construcción. Cada incremento deberá incluir, cuando corresponda:
 
 - Modelo y migración de base de datos.
 - Regla de negocio y controles de seguridad en backend.
@@ -128,6 +121,8 @@ El trabajo se realizará mediante incrementos verticales. Cada incremento deber�
 - Actualización de la documentación de implementación.
 
 No se considerará terminado un módulo que solo tenga interfaz, base de datos o API sin integración demostrable.
+
+El equipo del proyecto revisará los recorridos, resolverá dudas de negocio y aprobará los resultados. La planificación no limitará artificialmente la codificación según horas humanas disponibles; el avance se medirá mediante requisitos implementados y validaciones superadas.
 
 ## 7. Definición de terminado
 
@@ -184,6 +179,6 @@ La documentación deberá actualizarse durante cada incremento y no solamente al
 
 ## 11. Próxima acción
 
-La siguiente sesión de trabajo deberá cerrar las decisiones técnicas, dividir el hito H1 en tareas y construir una base ejecutable. Después se implementará primero el flujo de acceso y registro de socio, manteniendo el sistema desplegable y demostrable al concluir cada incremento.
+La siguiente sesión de trabajo deberá convertir el hito H1 en tareas técnicas y construir una base ejecutable. Después se implementará primero el flujo de acceso y registro de socio, manteniendo el sistema desplegable y demostrable al concluir cada incremento.
 
 Este plan complementa el [plan del proyecto y ciclo de vida](plan-proyecto-sdlc.md), la [arquitectura y datos](arquitectura-y-datos.md), la [especificación de requisitos](especificacion-requisitos.md) y el [plan de pruebas](plan-pruebas.md).

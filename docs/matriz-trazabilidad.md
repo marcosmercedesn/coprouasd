@@ -12,6 +12,7 @@ Relacionar las necesidades con requisitos, casos de uso, modelos y pruebas. La m
 | CAP-04 Score | RF-050 a RF-057 | CU-13, CU-14 | diagramas especializados de score | CP-015 a CP-018 |
 | CAP-05 Acceso multiempresa | RF-001 a RF-005; RNF-001 a RNF-004 | CU-01, CU-15 | componentes y despliegue | CP-004, seguridad |
 | CAP-06 Trazabilidad | RF-060 a RF-065; RNF-005, RNF-006 | CU-15 | componentes, clases y ER | CP-008, CP-019 |
+| CAP-07 Experiencia de usuario | RF-070 a RF-073; RNF-011 a RNF-013; RNF-019 a RNF-022 | CU-01 a CU-15 | prototipo y sistema de diseño | CP-020, pruebas visuales y de temas |
 
 ## 2. Reglas críticas
 
@@ -29,6 +30,7 @@ Relacionar las necesidades con requisitos, casos de uso, modelos y pruebas. La m
 
 - Todos los requisitos esenciales del núcleo aparecen en al menos una fila de capacidad.
 - Los requisitos no funcionales de accesibilidad se verifican en CP-020.
+- Los dashboards por rol y ambos temas se verificarán con pruebas de permisos, contraste, persistencia y comparación visual en escritorio y móvil.
 - Rendimiento, recuperación y compatibilidad requieren un ambiente implementado; se mantienen como criterios para una fase posterior.
 - El detalle de SCO-F, SCO-NF y SCO-RN se traza dentro de la [especificación técnica del score](especificacion-score-socio.md) y sus diagramas especializados.
 
