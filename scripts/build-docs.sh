@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BUILD_DIR="$ROOT/.build"
 DIST_DIR="$ROOT/dist"
-MASTER="$BUILD_DIR/orcodom-analisis.md"
+MASTER="$BUILD_DIR/orcodom-trabajo-final.md"
 
 for command_name in plantuml pandoc weasyprint; do
   if ! command -v "$command_name" >/dev/null 2>&1; then
@@ -54,6 +54,6 @@ pandoc "$MASTER" \
   --resource-path="$ROOT:$ROOT/docs:$BUILD_DIR" \
   --css="$ROOT/docs/pdf.css" \
   --pdf-engine=weasyprint \
-  --output="$DIST_DIR/orcodom-analisis.pdf"
+  --output="$DIST_DIR/orcodom-trabajo-final.pdf"
 
-printf 'Documento generado: %s\n' "$DIST_DIR/orcodom-analisis.pdf"
+printf 'Documento generado: %s\n' "$DIST_DIR/orcodom-trabajo-final.pdf"

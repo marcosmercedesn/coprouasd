@@ -53,7 +53,66 @@ Cada rol inicia en un dashboard con indicadores y tareas autorizadas. La interfa
 
 La validación en navegador cubrió acceso, dashboard, socios, ahorros, préstamos, score y auditoría en escritorio y móvil. No se observaron errores de consola en los recorridos verificados.
 
-## 7. Instalación
+## 7. Evidencia visual del sistema implementado
+
+Las siguientes capturas fueron generadas directamente desde la aplicación funcional ejecutada en `http://localhost:8000`, con PostgreSQL y los datos académicos ficticios del seeder. No corresponden al prototipo. Las vistas de escritorio se capturaron con un viewport CSS real de 1440 × 900 píxeles; la vista responsiva se capturó a 390 × 844 píxeles. El script reproducible se encuentra en `application/scripts/capture-evidence.mjs`.
+
+<figure class="evidence">
+	<img src="images/sistema/00-acceso.png" alt="Pantalla real de acceso a ORCODOM">
+	<figcaption>Figura 1. Acceso seguro a ORCODOM. La interfaz identifica el entorno académico y solicita las credenciales asignadas al rol.</figcaption>
+</figure>
+
+<figure class="evidence">
+	<img src="images/sistema/01-dashboard.png" alt="Dashboard real del administrador de cooperativa">
+	<figcaption>Figura 2. Dashboard del administrador de Cooperativa Horizonte con indicadores, solicitudes pendientes y actividad reciente.</figcaption>
+</figure>
+
+<figure class="evidence">
+	<img src="images/sistema/02-socios.png" alt="Módulo real de socios">
+	<figcaption>Figura 3. Gestión de socios y membresías dentro del contexto activo de la cooperativa.</figcaption>
+</figure>
+
+<figure class="evidence">
+	<img src="images/sistema/03-ahorros.png" alt="Módulo real de ahorros">
+	<figcaption>Figura 4. Consulta y operación de cuentas de ahorro con trazabilidad de movimientos.</figcaption>
+</figure>
+
+<figure class="evidence">
+	<img src="images/sistema/04-prestamos.png" alt="Módulo real de préstamos">
+	<figcaption>Figura 5. Administración del ciclo de crédito: solicitudes, decisiones, desembolsos, cuotas y pagos.</figcaption>
+</figure>
+
+<figure class="evidence">
+	<img src="images/sistema/05-score.png" alt="Módulo real de score financiero">
+	<figcaption>Figura 6. Score financiero explicable, versionado y utilizado como apoyo a la revisión humana.</figcaption>
+</figure>
+
+<figure class="evidence">
+	<img src="images/sistema/06-documentos.png" alt="Módulo real de documentos privados">
+	<figcaption>Figura 7. Expediente documental privado con acceso limitado por cooperativa y rol.</figcaption>
+</figure>
+
+<figure class="evidence">
+	<img src="images/sistema/07-reportes.png" alt="Módulo real de reportes">
+	<figcaption>Figura 8. Reporte operativo al corte con métricas de socios, ahorros y cartera, además de exportación CSV.</figcaption>
+</figure>
+
+<figure class="evidence">
+	<img src="images/sistema/08-auditoria.png" alt="Módulo real de auditoría">
+	<figcaption>Figura 9. Registro de auditoría para operaciones y accesos sensibles.</figcaption>
+</figure>
+
+<figure class="evidence">
+	<img src="images/sistema/09-usuarios.png" alt="Módulo real de usuarios">
+	<figcaption>Figura 10. Administración de usuarios, roles y estado de acceso dentro de la cooperativa activa.</figcaption>
+</figure>
+
+<figure class="evidence evidence-mobile">
+	<img src="images/sistema/10-dashboard-movil.png" alt="Dashboard real en dispositivo móvil">
+	<figcaption>Figura 11. Dashboard responsivo a 390 × 844 píxeles, con navegación móvil y contenido sin desbordamiento horizontal.</figcaption>
+</figure>
+
+## 8. Instalación
 
 Requisitos: Docker Desktop con Compose.
 
@@ -67,7 +126,7 @@ La aplicación estará disponible en `http://localhost:8000`. El endpoint `http:
 
 La carga es idempotente: `orcodom:seed-if-empty` no duplica usuarios ni operaciones al reiniciar. Después de la primera ejecución se puede omitir `SEED_DATABASE=true`.
 
-## 8. Credenciales de demostración
+## 9. Credenciales de demostración
 
 La contraseña común es `Orcodom2026!`.
 
@@ -81,7 +140,7 @@ La contraseña común es `Orcodom2026!`.
 
 El administrador global utiliza `plataforma@orcodom.test`. La segunda organización utiliza los mismos prefijos con `@progreso.test`, lo que permite demostrar aislamiento entre tenants.
 
-## 9. Pruebas ejecutadas
+## 10. Pruebas ejecutadas
 
 La suite automatizada contiene 12 pruebas y 51 aserciones. Cubre autenticación, autorización, aislamiento, ahorro y reverso, score, crédito completo, privacidad del socio, documentos, exportación CSV y generación de PDF.
 
@@ -92,7 +151,7 @@ docker run --rm -v "$PWD":/app -w /app composer:2 vendor/bin/pint --test
 
 El stack Docker fue probado con ambos servicios saludables y respuestas HTTP 200 para acceso y salud.
 
-## 10. Respaldo y restauración
+## 11. Respaldo y restauración
 
 ```bash
 ./scripts/backup.sh
@@ -101,11 +160,11 @@ El stack Docker fue probado con ambos servicios saludables y respuestas HTTP 200
 
 El respaldo utiliza formato personalizado de PostgreSQL, conserva siete días de archivos locales y admite restauración documentada. Para producción deberá copiarse también el volumen de documentos privados hacia un destino cifrado.
 
-## 11. Despliegue público
+## 12. Despliegue público
 
 No se realizó despliegue público porque todavía no existen VPS, dominio ni credenciales. Antes de publicarlo se deberán reemplazar todos los secretos de demostración, desactivar `APP_DEBUG`, configurar HTTPS, restringir PostgreSQL, automatizar respaldos externos y ejecutar pruebas de aceptación en el entorno final.
 
-## 12. Limitaciones
+## 13. Limitaciones
 
 - Las fórmulas y tasas son académicas y no representan políticas de una cooperativa real.
 - Correo, bancos, transferencias y notificaciones externas permanecen simulados.

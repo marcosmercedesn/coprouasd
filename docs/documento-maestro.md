@@ -1,5 +1,5 @@
 ---
-title: "ORCODOM: análisis y diseño del sistema"
+title: "ORCODOM: trabajo final del sistema"
 subtitle: "Organizador de Cooperativas Dominicanas"
 author:
   - "Adalberto Valdez Peña - 100613265"
@@ -49,14 +49,14 @@ El contenido fue elaborado específicamente para ORCODOM a partir de decisiones 
 
 # Conclusiones generales
 
-El análisis permitió convertir una necesidad amplia de administración cooperativa en un incremento académico delimitado y verificable. La propuesta concentra el detalle en socios, ahorros, préstamos y score, y conserva caja, contabilidad, cumplimiento e integraciones como contexto o evolución.
+El proyecto convirtió una necesidad amplia de administración cooperativa en un sistema académico funcional, delimitado y verificable. La solución implementada concentra el detalle en socios, ahorros, préstamos, score, documentos, reportes y auditoría, y conserva contabilidad, cumplimiento e integraciones externas como evolución futura.
 
-La integridad de movimientos, el aislamiento multiempresa, la revisión humana y la trazabilidad se trataron como propiedades centrales, no como añadidos. Esta base permite continuar hacia implementación sin ocultar las principales incertidumbres: validación con usuarios reales, reglas particulares de una cooperativa, catálogo contable y revisión jurídica de requisitos regulatorios y del servicio de score.
+La integridad de movimientos, el aislamiento multiempresa, la revisión humana y la trazabilidad se implementaron como propiedades centrales. Las pruebas automatizadas, los diagramas y las capturas reales demuestran correspondencia entre análisis, diseño e implementación. Permanecen como trabajo posterior la validación con usuarios reales, las reglas particulares de una cooperativa, el catálogo contable y la revisión jurídica del servicio de score.
 
 # Recomendaciones
 
 1. Validar procesos y terminología con una cooperativa y un especialista del dominio.
 2. Confirmar la rúbrica, sección, profesor y fecha antes de cerrar la portada.
-3. Implementar primero aislamiento, permisos, operaciones inmutables y pruebas de cálculo.
+3. Someter el sistema implementado a pruebas de aceptación con usuarios representativos.
 4. Mantener el score como apoyo explicable y someterlo a validación estadística y jurídica antes de uso real.
 5. Actualizar la matriz de trazabilidad en cada cambio de alcance.

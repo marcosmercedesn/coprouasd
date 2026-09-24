@@ -46,7 +46,7 @@ La sección, el profesor y la fecha exacta de entrega permanecen pendientes de c
 
 ## Generación
 
-PlantUML es la fuente oficial de los diagramas. El script `scripts/build-docs.sh` genera sus PNG, valida referencias locales y produce `dist/orcodom-analisis.pdf`.
+PlantUML es la fuente oficial de los diagramas. El script `scripts/build-docs.sh` genera sus PNG, incorpora las capturas reales y produce `dist/orcodom-trabajo-final.pdf`.
 
 ```bash
 ./scripts/build-docs.sh

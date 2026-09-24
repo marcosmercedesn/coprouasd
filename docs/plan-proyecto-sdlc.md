@@ -76,7 +76,7 @@ Las fechas posteriores a la fecha actual son una línea base académica y deber�
 | ENT-08 | Arquitectura y datos | `docs/arquitectura-y-datos.md` |
 | ENT-09 | Prototipo navegable | `prototype/` |
 | ENT-10 | Pruebas, riesgos y trazabilidad | Documentos especializados en `docs/` |
-| ENT-11 | Documento maestro | `dist/orcodom-analisis.pdf` |
+| ENT-11 | Documento maestro | `dist/orcodom-trabajo-final.pdf` |
 
 ## 7. Gestión de cambios
 
