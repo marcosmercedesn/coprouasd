@@ -10,11 +10,11 @@ class Payment extends Model
 {
     use BelongsToCooperative;
 
-    protected $fillable = ['cooperative_id', 'loan_id', 'user_id', 'reference', 'amount', 'principal_applied', 'interest_applied', 'paid_at'];
+    protected $fillable = ['cooperative_id', 'loan_id', 'user_id', 'reference', 'amount', 'principal_applied', 'interest_applied', 'paid_at', 'mode', 'extra_principal'];
 
     protected function casts(): array
     {
-        return ['amount' => 'decimal:2', 'principal_applied' => 'decimal:2', 'interest_applied' => 'decimal:2', 'paid_at' => 'datetime'];
+        return ['amount' => 'decimal:2', 'principal_applied' => 'decimal:2', 'interest_applied' => 'decimal:2', 'paid_at' => 'datetime', 'mode' => LoanPaymentMode::class, 'extra_principal' => 'decimal:2'];
     }
 
     public function loan(): BelongsTo

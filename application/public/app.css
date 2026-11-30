@@ -442,6 +442,10 @@ svg {
     background: color-mix(in srgb, var(--warning) 14%, transparent);
     color: var(--warning);
 }
+.badge.neutral {
+    background: var(--surface-2);
+    color: var(--muted);
+}
 .empty {
     padding: 28px 8px;
     color: var(--muted);
@@ -609,6 +613,48 @@ code {
     font-size: 11px;
     font-weight: 750;
 }
+.record-details {
+    margin: 0;
+}
+.record-details dt {
+    color: var(--muted);
+    font-size: 11px;
+}
+.record-details dd {
+    margin: 4px 0 0;
+    overflow-wrap: anywhere;
+}
+.disclosure summary {
+    cursor: pointer;
+    font-weight: 750;
+}
+.disclosure[open] summary {
+    margin-bottom: 18px;
+}
+.record-note {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+}
+.record-note time {
+    display: block;
+}
+.record-note p {
+    margin-bottom: 0;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+.page-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 14px 0 0;
+}
+.table-panel .page-links {
+    padding: 14px 24px;
+}
 .decision-row {
     display: flex;
     align-items: center;
@@ -748,6 +794,15 @@ code {
 .notice.success {
     background: var(--brand-soft);
     color: var(--brand);
+}
+.notice.form-errors {
+    display: block;
+    margin: 0;
+    background: color-mix(in srgb, var(--danger) 10%, transparent);
+    color: var(--danger);
+}
+ul.form-errors {
+    padding-inline-start: 28px;
 }
 .field-error {
     color: var(--danger);

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -22,6 +23,12 @@ class Person extends Model
     public function scoreCalculations(): HasMany
     {
         return $this->hasMany(ScoreCalculation::class);
+    }
+
+    public function scopeNameContains(Builder $person, string $part): Builder
+    {
+        return $person->where(fn ($name) => $name
+            ->whereLike('first_name', "%{$part}%")->orWhereLike('last_name', "%{$part}%"));
     }
 
     public function getFullNameAttribute(): string

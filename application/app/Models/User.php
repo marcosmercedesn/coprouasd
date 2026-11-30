@@ -73,4 +73,11 @@ class User extends Authenticatable
     {
         return in_array($this->role, $roles, true);
     }
+
+    public function canViewMembership(?Membership $membership): bool
+    {
+        return $membership !== null && ($this->isPlatformAdmin() ||
+            ($this->cooperative_id === $membership->cooperative_id &&
+                ($this->role !== 'member' || $this->person_id === $membership->person_id)));
+    }
 }

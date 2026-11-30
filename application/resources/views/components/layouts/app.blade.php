@@ -1,3 +1,5 @@
+@props(['title' => 'ORCODOM'])
+
 <!doctype html>
 <html lang="es" data-theme="{{ auth()->user()->theme ?? 'system' }}">
 <head>
@@ -22,12 +24,15 @@
                 @if(auth()->user()->isPlatformAdmin())
                     <a class="{{ request()->routeIs('cooperatives') ? 'active' : '' }}" href="{{ route('cooperatives') }}"><i data-lucide="building-2"></i><span>Cooperativas</span></a>
                 @else
-                    <a class="{{ request()->routeIs('members') ? 'active' : '' }}" href="{{ route('members') }}"><i data-lucide="users"></i><span>Socios</span></a>
+                    <a class="{{ request()->routeIs('members', 'members.*') ? 'active' : '' }}" href="{{ route('members') }}"><i data-lucide="users"></i><span>Socios</span></a>
                     @if(auth()->user()->hasAnyRole('cooperative_admin','cashier','auditor','member'))
-                        <a class="{{ request()->routeIs('savings') ? 'active' : '' }}" href="{{ route('savings') }}"><i data-lucide="landmark"></i><span>Ahorros</span></a>
+                        <a class="{{ request()->routeIs('savings', 'savings.*') ? 'active' : '' }}" href="{{ route('savings') }}"><i data-lucide="landmark"></i><span>Ahorros</span></a>
                     @endif
                     @if(auth()->user()->hasAnyRole('cooperative_admin','loan_officer','cashier','auditor','member'))
-                        <a class="{{ request()->routeIs('loans') ? 'active' : '' }}" href="{{ route('loans') }}"><i data-lucide="hand-coins"></i><span>Préstamos</span></a>
+                        <a class="{{ request()->routeIs('loans', 'loans.*') ? 'active' : '' }}" href="{{ route('loans') }}"><i data-lucide="hand-coins"></i><span>Préstamos</span></a>
+                    @endif
+                    @if(auth()->user()->hasAnyRole('cooperative_admin','cashier'))
+                        <a class="{{ request()->routeIs('collections.*') ? 'active' : '' }}" href="{{ route('collections.index') }}"><i data-lucide="wallet"></i><span>Cobros</span></a>
                     @endif
                     @if(auth()->user()->hasAnyRole('cooperative_admin','loan_officer','auditor','member'))
                         <a class="{{ request()->routeIs('scores') ? 'active' : '' }}" href="{{ route('scores') }}"><i data-lucide="gauge"></i><span>Score</span></a>

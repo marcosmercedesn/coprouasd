@@ -10,6 +10,8 @@ class SavingsTransaction extends Model
 {
     use BelongsToCooperative;
 
+    public const TYPE_LABELS = ['deposit' => 'Depósito', 'withdrawal' => 'Retiro', 'reversal' => 'Reverso'];
+
     protected $fillable = ['cooperative_id', 'savings_account_id', 'user_id', 'reversal_of_id', 'reference', 'type', 'amount', 'balance_after', 'description', 'effective_at'];
 
     protected function casts(): array

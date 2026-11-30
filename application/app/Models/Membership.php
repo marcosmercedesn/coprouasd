@@ -37,4 +37,9 @@ class Membership extends Model
     {
         return $this->hasMany(LoanApplication::class);
     }
+
+    public function notes(): HasMany
+    {
+        return $this->hasMany(MembershipNote::class);
+    }
 }

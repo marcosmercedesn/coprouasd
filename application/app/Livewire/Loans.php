@@ -17,15 +17,11 @@ class Loans extends Component
 
     public ?int $productId = null;
 
-    public ?int $paymentLoanId = null;
-
     public string $amount = '';
 
     public string $purpose = '';
 
     public string $decisionReason = '';
-
-    public string $paymentAmount = '';
 
     public int $termMonths = 12;
 
@@ -56,15 +52,6 @@ class Loans extends Component
         $service->reject(LoanApplication::findOrFail($id), $this->decisionReason);
         $this->reset('decisionReason');
         session()->flash('success', 'La solicitud fue rechazada con justificación.');
-    }
-
-    public function pay(LoanService $service): void
-    {
-        abort_unless(auth()->user()->hasAnyRole('cashier', 'cooperative_admin'), 403);
-        $this->validate(['paymentLoanId' => ['required', 'exists:loans,id'], 'paymentAmount' => ['required', 'numeric', 'min:0.01']]);
-        $service->pay(Loan::findOrFail($this->paymentLoanId), (float) $this->paymentAmount);
-        $this->reset(['paymentLoanId', 'paymentAmount']);
-        session()->flash('success', 'El pago fue aplicado a intereses y capital.');
     }
 
     public function render()

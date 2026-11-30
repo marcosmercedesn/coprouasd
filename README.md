@@ -42,12 +42,13 @@ Módulos funcionales:
 
 - Administración de cooperativas y aislamiento multiempresa.
 - Usuarios y roles: plataforma, administrador, oficial de crédito, cajero, auditor y socio.
-- Personas, socios y membresías.
-- Cuentas de ahorro, depósitos, retiros y reversos.
-- Productos, solicitudes, aprobaciones, desembolsos, cuotas y pagos de préstamos.
+- Directorio, fichas de socios, edición de datos personales y notas internas por rol.
+- Directorio y detalle de cuentas de ahorro, con depósitos, retiros y reversos.
+- Productos, solicitudes, aprobaciones y desembolsos, con detalle web de préstamos, cuotas y pagos.
+- Módulo de cobros con filtro de cuotas vencidas y registro de pagos desde el préstamo.
 - Score financiero versionado y explicable.
 - Expedientes documentales privados.
-- Reportes operativos y exportación CSV.
+- Reporte de cartera con filtros, totales y exportación CSV de la selección.
 - Estados de cuenta y calendarios de cuotas en PDF.
 - Registro de auditoría de acciones sensibles.
 - Temas claro, oscuro y del sistema.
@@ -225,6 +226,15 @@ Si el sitio es una demostración y solo contiene datos ficticios, carga los
 ejemplos una vez con `compose exec -T app php artisan db:seed --force`. El seeder
 crea dos cooperativas, 50 socios y 20 solicitudes de préstamo. Nunca lo ejecutes
 en un sitio que maneje datos reales o que ya tenga los ejemplos cargados.
+
+Para actualizar la demostración existente, usa la habilidad
+[/deploy](.github/skills/deploy/SKILL.md) o ejecuta
+`bash scripts/deploy-orcodom.sh` desde `main` limpio y publicado en `origin`.
+El script respalda la base y los documentos en el servidor, aplica las
+migraciones sin volver a cargar datos ficticios y comprueba el origen y la
+URL pública. Las migraciones deben ser compatibles con la versión anterior:
+si falla el cambio de contenedores, el script recupera las imágenes anteriores,
+no revierte la base de datos.
 
 ## Configuración local
 

@@ -5,14 +5,16 @@ namespace App\Services;
 use App\Models\Installment;
 use App\Models\Loan;
 use App\Models\LoanApplication;
+use App\Models\LoanPaymentMode;
 use App\Models\Payment;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class LoanService
 {
-    public function __construct(private AuditService $audit) {}
+    public function __construct(private AuditService $audit, private LoanAmortization $amortization) {}
 
     public function approveAndDisburse(LoanApplication $application, string $reason): Loan
     {
@@ -65,54 +67,131 @@ class LoanService
         $this->audit->record('loan.rejected', $application, ['reason' => $reason]);
     }
 
-    public function pay(Loan $loan, float $amount): Payment
+    /** @return array{due: float, payoff: float}|null */
+    public function prepaymentQuote(Loan $loan): ?array
     {
-        if ($amount <= 0 || $loan->status !== 'active') {
-            throw ValidationException::withMessages(['amount' => 'El pago no es válido para este préstamo.']);
+        if ($loan->status !== 'active') {
+            return null;
+        }
+        $unpaid = $loan->unpaidInstallments()->get();
+        [$due, $future] = $this->splitSchedule($unpaid);
+        [$dueBalance, $principal] = $this->prepaymentBalances($loan, $due);
+
+        return $future->isNotEmpty() && $principal > 0
+            ? ['due' => $dueBalance / 100, 'payoff' => ($dueBalance + $principal) / 100]
+            : null;
+    }
+
+    public function pay(Loan $loan, float $amount, LoanPaymentMode $mode = LoanPaymentMode::Installments): Payment
+    {
+        if (! is_finite($amount) || $amount < 0.01) {
+            throw ValidationException::withMessages(['amount' => 'El monto del pago debe ser de al menos RD$ 0.01.']);
         }
 
-        return DB::transaction(function () use ($loan, $amount) {
+        return DB::transaction(function () use ($loan, $amount, $mode) {
             $loan = Loan::query()->lockForUpdate()->findOrFail($loan->id);
-            $remaining = min($amount, (float) $loan->installments()->sum(DB::raw('(principal_due + interest_due) - amount_paid')));
-            $originalAmount = $remaining;
-            $principalApplied = 0.0;
-            $interestApplied = 0.0;
-
-            foreach ($loan->installments()->where('status', '!=', 'paid')->orderBy('number')->lockForUpdate()->get() as $installment) {
-                if ($remaining <= 0) {
-                    break;
+            $installments = $loan->unpaidInstallments()->orderBy('number')->lockForUpdate()->get();
+            $payoff = $installments->sum(fn (Installment $item) => LoanAmortization::scheduledTotal($item) - LoanAmortization::cents($item->amount_paid));
+            if ($loan->status !== 'active' || $payoff <= 0) {
+                throw ValidationException::withMessages(['amount' => 'Este préstamo no tiene cuotas pendientes para cobrar.']);
+            }
+            $requested = LoanAmortization::cents($amount);
+            $extraPrincipal = 0;
+            $scheduleAudit = [];
+            if ($mode === LoanPaymentMode::Installments) {
+                $collected = min($requested, $payoff);
+                [$principalApplied, $interestApplied] = $this->allocateInstallments($installments, $collected);
+                $settled = $collected === $payoff;
+                $balance = max(0, LoanAmortization::cents($loan->outstanding_balance) - $principalApplied);
+            } else {
+                [$due, $future] = $this->splitSchedule($installments);
+                [$dueBalance, $principal] = $this->prepaymentBalances($loan, $due);
+                if ($future->isEmpty() || $principal <= 0) {
+                    throw ValidationException::withMessages(['mode' => 'No hay capital futuro para abonar. Usa Pago de cuotas.']);
                 }
-                $interestPending = max(0, (float) $installment->interest_due - min((float) $installment->amount_paid, (float) $installment->interest_due));
-                $toInterest = min($remaining, $interestPending);
-                $remaining -= $toInterest;
-                $interestApplied += $toInterest;
-                $principalAlready = max(0, (float) $installment->amount_paid - (float) $installment->interest_due);
-                $principalPending = max(0, (float) $installment->principal_due - $principalAlready);
-                $toPrincipal = min($remaining, $principalPending);
-                $remaining -= $toPrincipal;
-                $principalApplied += $toPrincipal;
-                $newPaid = (float) $installment->amount_paid + $toInterest + $toPrincipal;
-                $totalDue = (float) $installment->principal_due + (float) $installment->interest_due;
-                $installment->update(['amount_paid' => $newPaid, 'status' => $newPaid >= $totalDue - 0.01 ? 'paid' : 'partial']);
+                if ($requested <= $dueBalance) {
+                    throw ValidationException::withMessages(['amount' => 'El monto debe superar los RD$ '.number_format($dueBalance / 100, 2).' de las cuotas que ya vencen.']);
+                }
+
+                [$principalApplied, $interestApplied] = $this->allocateInstallments($due, $dueBalance);
+                $extraPrincipal = min($requested - $dueBalance, $principal);
+                $collected = $dueBalance + $extraPrincipal;
+                $principalApplied += $extraPrincipal;
+                $balance = $principal - $extraPrincipal;
+                $settled = $balance === 0;
+
+                $this->amortization->rebuild($future, $balance, (float) $loan->annual_rate / 1200, $mode);
+                $scheduleAudit = [
+                    'installments_before' => $installments->count(),
+                    'installments_after' => $loan->unpaidInstallments()->count(),
+                ];
             }
 
             $loan->update([
-                'outstanding_balance' => max(0, (float) $loan->outstanding_balance - $principalApplied),
-                'status' => (float) $loan->outstanding_balance - $principalApplied <= 0.01 ? 'paid' : 'active',
+                'outstanding_balance' => $settled ? 0 : $balance / 100,
+                'status' => $settled ? 'paid' : 'active',
             ]);
             $payment = Payment::create([
                 'cooperative_id' => $loan->cooperative_id,
                 'loan_id' => $loan->id,
                 'user_id' => auth()->id(),
                 'reference' => (string) Str::uuid(),
-                'amount' => $originalAmount,
-                'principal_applied' => $principalApplied,
-                'interest_applied' => $interestApplied,
+                'amount' => $collected / 100,
+                'principal_applied' => $principalApplied / 100,
+                'interest_applied' => $interestApplied / 100,
+                'mode' => $mode,
+                'extra_principal' => $extraPrincipal / 100,
                 'paid_at' => now(),
             ]);
-            $this->audit->record('loan.payment', $payment, ['amount' => $originalAmount, 'loan' => $loan->loan_number]);
+            $this->audit->record('loan.payment', $payment, [
+                'amount' => $collected / 100,
+                'loan' => $loan->loan_number,
+                'mode' => $mode->value,
+                'extra_principal' => $extraPrincipal / 100,
+            ] + $scheduleAudit);
 
             return $payment;
         });
+    }
+
+    /** @param Collection<int, Installment> $installments */
+    private function splitSchedule(Collection $installments): array
+    {
+        return $installments->partition(fn (Installment $item) => ! $item->due_date->isAfter(today()))->all();
+    }
+
+    /** @param Collection<int, Installment> $due */
+    private function prepaymentBalances(Loan $loan, Collection $due): array
+    {
+        $balance = $due->sum(fn (Installment $item) => LoanAmortization::scheduledTotal($item) - LoanAmortization::cents($item->amount_paid));
+        $interest = $due->sum(fn (Installment $item) => max(0, LoanAmortization::cents($item->interest_due) - LoanAmortization::cents($item->amount_paid)));
+
+        return [$balance, max(0, LoanAmortization::cents($loan->outstanding_balance) - ($balance - $interest))];
+    }
+
+    /**
+     * @param  Collection<int, Installment>  $installments
+     * @return array{int, int}
+     */
+    private function allocateInstallments(Collection $installments, int $remaining): array
+    {
+        $principal = $interest = 0;
+        foreach ($installments as $item) {
+            if ($remaining <= 0) {
+                break;
+            }
+            $principalDue = LoanAmortization::cents($item->principal_due);
+            $interestDue = LoanAmortization::cents($item->interest_due);
+            $paid = LoanAmortization::cents($item->amount_paid);
+            $toInterest = min($remaining, max(0, $interestDue - $paid));
+            $toPrincipal = min($remaining - $toInterest, max(0, $principalDue - max(0, $paid - $interestDue)));
+            $remaining -= $toInterest + $toPrincipal;
+            $interest += $toInterest;
+            $principal += $toPrincipal;
+            $newPaid = $paid + $toInterest + $toPrincipal;
+            $item->update(['amount_paid' => $newPaid / 100, 'status' => $newPaid >= $principalDue + $interestDue ? 'paid' : 'partial']);
+        }
+
+        return [$principal, $interest];
     }
 }

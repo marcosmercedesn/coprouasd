@@ -10,6 +10,8 @@ class Installment extends Model
 {
     use BelongsToCooperative;
 
+    public const REMAINING_BALANCE_SQL = '(principal_due + interest_due) - amount_paid';
+
     protected $fillable = ['cooperative_id', 'loan_id', 'number', 'due_date', 'principal_due', 'interest_due', 'amount_paid', 'status'];
 
     protected function casts(): array
