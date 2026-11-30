@@ -14,6 +14,8 @@ use App\Services\LoanService;
 use App\Services\SavingsService;
 use App\Services\ScoreService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class ApplicationTest extends TestCase
@@ -33,12 +35,29 @@ class ApplicationTest extends TestCase
         $this->get('/acceso')->assertOk()->assertSee('Bienvenido de nuevo');
     }
 
+    public function test_platform_admin_command_creates_an_account_without_overwriting_it(): void
+    {
+        $arguments = ['email' => 'new-admin@orcodom.test', '--name' => 'New Admin'];
+        $this->assertSame(0, Artisan::call('orcodom:create-platform-admin', $arguments));
+        $password = trim(Artisan::output());
+        $admin = User::where('email', $arguments['email'])->sole();
+
+        $this->assertTrue($admin->isPlatformAdmin());
+        $this->assertTrue($admin->active);
+        $this->assertNull($admin->cooperative_id);
+        $this->assertTrue(Hash::check($password, $admin->password));
+
+        $this->assertSame(1, Artisan::call('orcodom:create-platform-admin', $arguments));
+        $this->assertTrue(Hash::check($password, $admin->fresh()->password));
+    }
+
     public function test_administrator_can_render_all_operational_pages(): void
     {
         $this->actingAs(User::where('email', 'admin@horizonte.test')->firstOrFail());
         foreach (['/dashboard', '/socios', '/ahorros', '/prestamos', '/score', '/auditoria', '/usuarios', '/documentos', '/reportes'] as $path) {
             $this->get($path)->assertOk();
         }
+
     }
 
     public function test_role_middleware_denies_unauthorized_modules(): void

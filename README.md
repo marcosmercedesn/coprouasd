@@ -11,6 +11,8 @@ La forma recomendada de ejecutarla localmente es mediante Docker Compose. Este m
 - [Tecnologías y módulos](#tecnologías-y-módulos)
 - [Requisitos](#requisitos)
 - [Inicio rápido con Docker](#inicio-rápido-con-docker)
+- [Despliegue privado de producción](#despliegue-privado-de-producción)
+- [Acceso público por HTTPS](#acceso-público-por-https)
 - [Configuración local](#configuración-local)
 - [Carga de datos ficticios](#carga-de-datos-ficticios)
 - [Credenciales de demostración](#credenciales-de-demostración)
@@ -123,6 +125,106 @@ curl -I http://localhost:8000/up
 ```
 
 La salida de `docker compose ps` debe mostrar `database` y `app` en estado `healthy`.
+
+## Despliegue privado de producción
+
+En un servidor con Docker Engine y Compose v2, copia el directorio
+`application/` de una revisión aprobada a un directorio de lanzamiento, por
+ejemplo `/opt/orcodom/releases/<revisión>/application/`. No copies archivos
+`.env`, dependencias ni datos locales. Nginx solo escucha en `127.0.0.1:8000`;
+PHP-FPM y PostgreSQL no publican puertos. Esta configuración no habilita
+acceso público.
+
+Una sola vez, crea los volúmenes externos y un archivo de producción fuera
+del directorio de lanzamiento. Conserva el archivo entre actualizaciones:
+cambiar `APP_KEY` invalida los datos cifrados con la clave anterior y cambiar
+el archivo no cambia por sí solo la contraseña de un PostgreSQL ya inicializado.
+
+```bash
+install -d -m 0700 /opt/orcodom
+docker volume create orcodom-production-db
+docker volume create orcodom-production-documents
+(
+  umask 077
+  set -eC
+  key=$(openssl rand -base64 32)
+  password=$(openssl rand -hex 32)
+  printf 'APP_KEY=base64:%s\nDB_PASSWORD=%s\n' "$key" "$password" > /opt/orcodom/.env.production
+)
+```
+
+Desde el `application/` del lanzamiento, selecciona un identificador de imagen
+único (por ejemplo, el SHA de Git) y ejecuta:
+
+```bash
+export ORCODOM_RELEASE='<revisión>'
+compose() { docker compose --env-file /opt/orcodom/.env.production -f compose.production.yaml "$@"; }
+compose config --quiet
+compose build app web
+compose up -d --wait database
+compose run --rm --no-deps app php artisan migrate --force
+compose up -d --no-build --wait
+curl --fail http://127.0.0.1:8000/up
+```
+
+No se cargan usuarios ni datos de demostración. Si aún no tienes un administrador,
+crea uno y guarda su contraseña aleatoria en un archivo accesible solo por el
+usuario que despliega:
+
+```bash
+(
+  umask 077
+  set -C
+  compose exec -T app php artisan orcodom:create-platform-admin admin@orcodom.test \
+    > /opt/orcodom/admin.initial-password
+)
+```
+
+Recupera la contraseña en una terminal SSH privada, guárdala en un gestor de
+contraseñas y elimina el archivo inicial. No la copies a registros ni a Git.
+Desde tu equipo, abre el túnel y visita <http://127.0.0.1:8000/acceso>:
+
+```bash
+ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:8000:127.0.0.1:8000 'root@<servidor>'
+```
+
+Antes de actualizar, respalda la base con
+`compose exec -T database pg_dump -U orcodom -d orcodom -Fc` y los documentos con
+`compose exec -T app tar -C storage/app/private -czf - .`, cada salida a un
+archivo distinto. Protege ambos respaldos y la configuración, guarda copias
+cifradas fuera del servidor y prueba la restauración en volúmenes separados.
+Para volver a un lanzamiento compatible con el esquema actual, selecciona su
+directorio e identificador y ejecuta `compose up -d --no-build --wait` sin
+revertir migraciones automáticamente. Si el esquema no es compatible, planifica
+una restauración: puede perder los datos posteriores al respaldo.
+
+## Acceso público por HTTPS
+
+Para `coop.marcosmercedes.com`, Nginx en el servidor termina TLS y reenvía las
+solicitudes al puerto local de Compose. No publiques los puertos de PHP ni
+PostgreSQL. Agrega estos valores al archivo de producción del servidor y
+recrea los servicios con Compose:
+
+```dotenv
+APP_URL=https://coop.marcosmercedes.com
+SESSION_SECURE_COOKIE=true
+```
+
+En un servidor Ubuntu con Nginx y Certbot, habilita primero el puerto 80 y
+sirve `/var/www/html` para obtener el certificado con
+`certbot certonly --webroot -w /var/www/html -d coop.marcosmercedes.com`.
+Instala [coop-origin.conf](application/docker/production/coop-origin.conf) en
+`/etc/nginx/sites-available/orcodom` y actívalo en `sites-enabled` en lugar del
+sitio por defecto. Instala [reload-origin](application/docker/production/reload-origin)
+con permisos de ejecución en `/etc/letsencrypt/renewal-hooks/deploy/` y
+habilita `certbot.timer`. Valida con `nginx -t`, recarga Nginx y verifica
+`/up`, la redirección HTTP y el inicio de sesión desde Internet. Si el DNS
+está proxificado por Cloudflare, selecciona **Full (strict)**, no **Flexible**.
+
+Si el sitio es una demostración y solo contiene datos ficticios, carga los
+ejemplos una vez con `compose exec -T app php artisan db:seed --force`. El seeder
+crea dos cooperativas, 50 socios y 20 solicitudes de préstamo. Nunca lo ejecutes
+en un sitio que maneje datos reales o que ya tenga los ejemplos cargados.
 
 ## Configuración local
 

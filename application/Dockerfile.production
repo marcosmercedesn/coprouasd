@@ -1,0 +1,44 @@
+FROM php:8.4-fpm-bookworm AS build
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends unzip libpq-dev libzip-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev \
+  && docker-php-ext-configure gd --with-freetype --with-jpeg \
+  && docker-php-ext-install -j1 pdo_pgsql zip gd opcache \
+  && rm -rf /var/lib/apt/lists/*
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+WORKDIR /var/www/html
+COPY composer.json composer.lock ./
+RUN COMPOSER_ALLOW_SUPERUSER=1 composer install --no-dev --no-interaction --no-scripts --prefer-dist --optimize-autoloader
+COPY artisan ./
+COPY app ./app
+COPY bootstrap ./bootstrap
+COPY config ./config
+COPY database ./database
+COPY public ./public
+COPY resources ./resources
+COPY routes ./routes
+RUN mkdir -p storage/app/private storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs \
+  && COMPOSER_ALLOW_SUPERUSER=1 composer run-script post-autoload-dump \
+  && chmod -R a+rX /var/www/html
+
+FROM php:8.4-fpm-bookworm AS app
+
+WORKDIR /var/www/html
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends libpq5 libzip4 libpng16-16 libjpeg62-turbo libfreetype6 \
+  && rm -rf /var/lib/apt/lists/* \
+  && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+COPY --from=build /usr/local/lib/php/extensions/ /usr/local/lib/php/extensions/
+COPY --from=build /usr/local/etc/php/conf.d/ /usr/local/etc/php/conf.d/
+COPY --from=build /var/www/html/ /var/www/html/
+COPY docker/production/php.ini /usr/local/etc/php/conf.d/production.ini
+COPY docker/production/fpm.conf /usr/local/etc/php-fpm.d/zzz-production.conf
+RUN chown -R www-data:www-data storage bootstrap/cache
+USER www-data
+
+FROM nginx:stable-alpine AS web
+
+COPY public /var/www/html/public
+COPY docker/production/nginx.conf /etc/nginx/conf.d/default.conf
+RUN chmod -R a+rX /var/www/html/public

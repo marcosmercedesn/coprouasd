@@ -1,6 +1,15 @@
-.env
+.env*
+.DS_Store
 .git
+/auth.json
+/backups
+/database/*.sqlite*
 node_modules
+/public/hot
+/public/storage
+/vendor
+storage/app/private/*
+!storage/app/private/.gitignore
 storage/logs/*
 storage/framework/cache/*
 storage/framework/sessions/*

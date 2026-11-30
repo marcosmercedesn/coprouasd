@@ -1,0 +1,82 @@
+name: orcodom-production
+
+x-logging: &logging
+  driver: local
+
+services:
+  database:
+    image: postgres:17-alpine
+    command: ["postgres", "-c", "shared_buffers=32MB", "-c", "max_connections=20"]
+    environment:
+      POSTGRES_DB: orcodom
+      POSTGRES_USER: orcodom
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in the production environment file}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+    logging: *logging
+
+  app:
+    image: orcodom-app:${ORCODOM_RELEASE:?Set ORCODOM_RELEASE to the release identifier}
+    build:
+      context: .
+      dockerfile: Dockerfile.production
+      target: app
+    environment:
+      APP_NAME: ORCODOM
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: ${APP_URL:-http://127.0.0.1:8000}
+      APP_KEY: ${APP_KEY:?Set APP_KEY in the production environment file}
+      APP_LOCALE: es
+      APP_FALLBACK_LOCALE: es
+      APP_TIMEZONE: America/Santo_Domingo
+      LOG_CHANNEL: stderr
+      LOG_LEVEL: warning
+      DB_CONNECTION: pgsql
+      DB_HOST: database
+      DB_DATABASE: orcodom
+      DB_USERNAME: orcodom
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in the production environment file}
+      SESSION_DRIVER: database
+      SESSION_SECURE_COOKIE: ${SESSION_SECURE_COOKIE:-false}
+      CACHE_STORE: database
+      QUEUE_CONNECTION: database
+    volumes:
+      - private_documents:/var/www/html/storage/app/private
+    depends_on:
+      database:
+        condition: service_healthy
+    restart: unless-stopped
+    logging: *logging
+
+  web:
+    image: orcodom-web:${ORCODOM_RELEASE:?Set ORCODOM_RELEASE to the release identifier}
+    build:
+      context: .
+      dockerfile: Dockerfile.production
+      target: web
+    ports:
+      - "127.0.0.1:8000:8080"
+    depends_on:
+      - app
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/up"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    restart: unless-stopped
+    logging: *logging
+
+volumes:
+  postgres_data:
+    name: orcodom-production-db
+    external: true
+  private_documents:
+    name: orcodom-production-documents
+    external: true
