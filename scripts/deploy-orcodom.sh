@@ -52,8 +52,9 @@ fi
 compose_at() {
     local directory=$1
     shift
+    # Keep Compose from consuming the rest of the script sent over SSH.
     ORCODOM_RELEASE=$(basename "$(dirname "$directory")") \
-        docker compose --env-file "$env_file" -f "$directory/compose.production.yaml" "$@"
+        docker compose --env-file "$env_file" -f "$directory/compose.production.yaml" "$@" </dev/null
 }
 
 check_http_200() {
@@ -107,3 +108,9 @@ ln -sfn "releases/$revision/application" "$base/current"
 compose_at "$target" ps
 echo "Deployed $revision; origin and public HTTPS checks passed."
 REMOTE
+
+active_release=$("${ssh_host[@]}" 'readlink -e /opt/orcodom/current')
+if [[ $active_release != "/opt/orcodom/releases/$revision/application" ]]; then
+    echo "Deployment did not activate $revision. Current release path: $active_release" >&2
+    exit 1
+fi
