@@ -5,6 +5,8 @@ services:
       POSTGRES_DB: ${DB_DATABASE:-orcodom}
       POSTGRES_USER: ${DB_USERNAME:-orcodom}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-orcodom_local}
+    ports:
+      - "127.0.0.1:5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
