@@ -7,6 +7,8 @@ use App\Models\SavingsAccount;
 use App\Models\SavingsTransaction;
 use App\Services\AuditService;
 use App\Services\SavingsService;
+use Illuminate\Support\Str;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -28,6 +30,14 @@ class Savings extends Component
 
     public string $description = '';
 
+    #[Locked]
+    public string $postingKey;
+
+    public function mount(): void
+    {
+        $this->postingKey = (string) Str::uuid();
+    }
+
     public function updatingSearch(): void
     {
         $this->resetPage();
@@ -37,7 +47,12 @@ class Savings extends Component
     {
         abort_unless(auth()->user()->hasAnyRole('cashier', 'cooperative_admin'), 403);
         $this->validate(['membershipId' => ['required', 'integer', 'min:1']]);
-        $membership = Membership::findOrFail($this->membershipId);
+        $membership = Membership::where('status', 'active')->find($this->membershipId);
+        if (! $membership) {
+            $this->addError('membershipId', 'Selecciona un socio activo de la cooperativa.');
+
+            return;
+        }
         $account = SavingsAccount::firstOrCreate(['membership_id' => $membership->id], ['cooperative_id' => $membership->cooperative_id, 'account_number' => 'AHO-'.str_pad((string) (SavingsAccount::withoutGlobalScopes()->count() + 1), 6, '0', STR_PAD_LEFT), 'product_name' => 'Ahorro ordinario', 'currency' => 'DOP', 'balance' => 0, 'status' => 'active']);
         $audit->record('savings.opened', $account);
         $this->accountId = $account->id;
@@ -47,17 +62,12 @@ class Savings extends Component
     public function post(SavingsService $service): void
     {
         abort_unless(auth()->user()->hasAnyRole('cashier', 'cooperative_admin'), 403);
-        $this->validate(['accountId' => ['required', 'exists:savings_accounts,id'], 'type' => ['required', 'in:deposit,withdrawal'], 'amount' => ['required', 'numeric', 'min:0.01'], 'description' => ['nullable', 'string', 'max:200']]);
-        $service->post(SavingsAccount::findOrFail($this->accountId), $this->type, (float) $this->amount, $this->description);
+        $this->validate(['accountId' => ['required', 'integer', 'min:1'], 'type' => ['required', 'in:deposit,withdrawal'], 'amount' => ['required', 'numeric', 'min:0.01', 'max:999999999999.99', 'decimal:0,2'], 'description' => ['nullable', 'string', 'max:200']]);
+        $transaction = $service->post(SavingsAccount::findOrFail($this->accountId), $this->type, (float) $this->amount, $this->description, $this->postingKey);
         $this->reset(['amount', 'description']);
+        $this->postingKey = (string) Str::uuid();
         session()->flash('success', 'La operación fue registrada de forma inmutable.');
-    }
-
-    public function reverse(int $transactionId, SavingsService $service): void
-    {
-        abort_unless(auth()->user()->hasAnyRole('cooperative_admin'), 403);
-        $service->reverse(SavingsTransaction::findOrFail($transactionId), 'Reverso autorizado desde ahorros');
-        session()->flash('success', 'La operación fue reversada mediante un nuevo movimiento.');
+        $this->redirectRoute('savings.show', $transaction->account);
     }
 
     public function render()

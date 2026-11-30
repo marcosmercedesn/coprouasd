@@ -42,13 +42,13 @@ Módulos funcionales:
 
 - Administración de cooperativas y aislamiento multiempresa.
 - Usuarios y roles: plataforma, administrador, oficial de crédito, cajero, auditor y socio.
-- Directorio, fichas de socios, edición de datos personales y notas internas por rol.
+- Afiliación y decisiones de membresía, fichas de socios, notas internas e invitaciones de un solo uso.
 - Directorio y detalle de cuentas de ahorro, con depósitos, retiros y reversos.
-- Productos, solicitudes, aprobaciones y desembolsos, con detalle web de préstamos, cuotas y pagos.
+- Configuración de productos de préstamo con condiciones congeladas, simulación y evaluación, aprobación y desembolso por roles separados.
 - Módulo de cobros con filtro de cuotas vencidas y registro de pagos desde el préstamo.
 - Score financiero versionado y explicable.
 - Expedientes documentales privados.
-- Reporte de cartera con filtros, totales y exportación CSV de la selección.
+- Reportes de cartera y cuadre de caja con filtros, totales y exportación CSV.
 - Estados de cuenta y calendarios de cuotas en PDF.
 - Registro de auditoría de acciones sensibles.
 - Temas claro, oscuro y del sistema.

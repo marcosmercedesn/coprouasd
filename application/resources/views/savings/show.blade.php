@@ -26,9 +26,14 @@
                 <h3>Historial de movimientos</h3>
                 <span class="count">{{ trans_choice('{1} :count movimiento|[0,*] :count movimientos', $transactions->total()) }}</span>
             </div>
+            @if($errors->any())
+                <ul class="notice form-errors" role="alert">
+                    @foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach
+                </ul>
+            @endif
             <div class="table-wrap">
                 <table>
-                    <thead><tr><th>Fecha</th><th>Tipo</th><th>Referencia</th><th>Concepto</th><th>Monto</th><th>Saldo después</th></tr></thead>
+                    <thead><tr><th>Fecha</th><th>Tipo</th><th>Referencia</th><th>Concepto</th><th>Monto</th><th>Saldo después</th><th>Acciones</th></tr></thead>
                     <tbody>
                         @forelse($transactions as $transaction)
                             <tr>
@@ -41,9 +46,24 @@
                                 <td>{{ $transaction->description ?: '—' }}</td>
                                 <td>{{ $account->currency }} {{ number_format($transaction->amount, 2) }}</td>
                                 <td>{{ $account->currency }} {{ number_format($transaction->balance_after, 2) }}</td>
+                                <td>
+                                    <a class="text-link" href="{{ route('pdf.savings.receipt', ['account' => $account, 'transaction' => $transaction]) }}">Comprobante PDF</a>
+                                    @if(auth()->user()->role === 'cooperative_admin' && ! $transaction->reversal_of_id && ! $transaction->reversal_exists)
+                                        <details class="disclosure">
+                                            <summary>Reversar movimiento</summary>
+                                            <form method="post" class="stack" action="{{ route('savings.reverse', ['account' => $account, 'transaction' => $transaction]) }}">
+                                                @csrf
+                                                <label>Motivo<input name="reason" minlength="8" maxlength="200" required></label>
+                                                <button class="button danger" type="submit">Confirmar reverso</button>
+                                            </form>
+                                        </details>
+                                    @elseif($transaction->reversal_exists)
+                                        <small>Reversado</small>
+                                    @endif
+                                </td>
                             </tr>
                         @empty
-                            <tr><td class="empty" colspan="6">Esta cuenta todavía no tiene movimientos.</td></tr>
+                            <tr><td class="empty" colspan="7">Esta cuenta todavía no tiene movimientos.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

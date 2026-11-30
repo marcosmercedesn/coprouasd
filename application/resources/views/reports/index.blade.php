@@ -1,5 +1,6 @@
 <x-layouts.app title="Reportes">
     <div class="stack-lg">
+        <div class="button-group"><a class="button ghost" href="{{ route('reports.cash') }}">Ver cuadre de caja</a></div>
         <section class="panel">
             <div class="panel-heading">
                 <div>
@@ -50,7 +51,7 @@
                             <tr>
                                 <td><a class="text-link" href="{{ route('loans.show', $loan) }}">{{ $loan->loan_number }}</a></td>
                                 <td><a class="text-link" href="{{ route('members.show', $loan->application->membership) }}">{{ $loan->application->membership->person->full_name }}</a></td>
-                                <td>{{ $loan->application->product->name }}</td>
+                                <td>{{ $loan->application->productName() }}</td>
                                 <td>RD$ {{ number_format($loan->principal, 2) }}</td>
                                 <td>RD$ {{ number_format($loan->outstanding_balance, 2) }}</td>
                                 <td>{{ $loan->disbursed_at->format('d/m/Y') }}</td>

@@ -18,7 +18,8 @@ class LoanController extends Controller
 
         return view('loans.show', [
             'loan' => $loan->load(['application.membership.person', 'application.product', 'installments' => fn ($query) => $query->orderBy('number')]),
-            'payments' => $loan->payments()->latest('paid_at')->latest('id')->paginate(15),
+            'payments' => $loan->payments()->with('reversal')->latest('id')->paginate(15),
+            'latestPaymentId' => $request->user()->role === 'cooperative_admin' ? $loan->payments()->whereDoesntHave('reversal')->latest('id')->value('id') : null,
             'canCollect' => $canCollect,
             'payoff' => $canPay ? $loan->payoffAmount() : null,
             'prepayment' => $canPay ? $service->prepaymentQuote($loan) : null,

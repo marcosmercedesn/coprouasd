@@ -44,7 +44,7 @@ class ReportController extends Controller
                 fputcsv($output, [
                     $this->csvText($loan->loan_number),
                     $this->csvText($loan->application->membership->person->full_name),
-                    $this->csvText($loan->application->product->name),
+                    $this->csvText($loan->application->productName()),
                     $loan->principal,
                     $loan->outstanding_balance,
                     $loan->disbursed_at->toDateString(),

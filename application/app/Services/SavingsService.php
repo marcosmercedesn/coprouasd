@@ -12,19 +12,28 @@ class SavingsService
 {
     public function __construct(private AuditService $audit) {}
 
-    public function post(SavingsAccount $account, string $type, float $amount, string $description = ''): SavingsTransaction
+    public function post(SavingsAccount $account, string $type, float $amount, string $description = '', ?string $submissionKey = null): SavingsTransaction
     {
         if ($amount <= 0 || ! in_array($type, ['deposit', 'withdrawal'], true)) {
             throw ValidationException::withMessages(['amount' => 'La operación o el monto no es válido.']);
         }
 
-        return DB::transaction(function () use ($account, $type, $amount, $description) {
-            $account = SavingsAccount::query()->lockForUpdate()->findOrFail($account->id);
+        return DB::transaction(function () use ($account, $type, $amount, $description, $submissionKey) {
+            $account = SavingsAccount::with('membership')->lockForUpdate()->findOrFail($account->id);
+            if ($submissionKey && ($existing = $account->transactions()->where('submission_key', $submissionKey)->first())) {
+                return $existing;
+            }
+            if ($account->status !== 'active' || $account->membership?->status !== 'active') {
+                throw ValidationException::withMessages(['accountId' => 'Solo se permiten movimientos en cuentas y membresías activas.']);
+            }
             $signedAmount = $type === 'deposit' ? $amount : -$amount;
             $newBalance = round((float) $account->balance + $signedAmount, 2);
 
             if ($newBalance < 0) {
                 throw ValidationException::withMessages(['amount' => 'El saldo disponible es insuficiente.']);
+            }
+            if ($newBalance > 999999999999.99) {
+                throw ValidationException::withMessages(['amount' => 'El movimiento supera el saldo máximo permitido.']);
             }
 
             $account->update(['balance' => $newBalance]);
@@ -37,6 +46,7 @@ class SavingsService
                 'amount' => $amount,
                 'balance_after' => $newBalance,
                 'description' => $description,
+                'submission_key' => $submissionKey,
                 'effective_at' => now(),
             ]);
             $this->audit->record("savings.$type", $transaction, ['amount' => $amount, 'account' => $account->account_number]);
@@ -47,12 +57,11 @@ class SavingsService
 
     public function reverse(SavingsTransaction $original, string $reason): SavingsTransaction
     {
-        if ($original->reversal_of_id || SavingsTransaction::where('reversal_of_id', $original->id)->exists()) {
-            throw ValidationException::withMessages(['transaction' => 'La operación ya fue reversada o es un reverso.']);
-        }
-
         return DB::transaction(function () use ($original, $reason) {
             $account = SavingsAccount::query()->lockForUpdate()->findOrFail($original->savings_account_id);
+            if ($original->reversal_of_id || $original->reversal()->exists()) {
+                throw ValidationException::withMessages(['transaction' => 'La operación ya fue reversada o es un reverso.']);
+            }
             $delta = $original->type === 'deposit' ? -(float) $original->amount : (float) $original->amount;
             $newBalance = round((float) $account->balance + $delta, 2);
             if ($newBalance < 0) {

@@ -12,7 +12,7 @@ class Person extends Model
 
     protected function casts(): array
     {
-        return ['birth_date' => 'date', 'monthly_income' => 'decimal:2'];
+        return ['birth_date' => 'date', 'monthly_income' => 'decimal:2', 'score_sharing_authorized_at' => 'datetime'];
     }
 
     public function memberships(): HasMany

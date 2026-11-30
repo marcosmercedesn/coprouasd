@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Installment;
 use App\Models\Loan;
 use App\Models\LoanPaymentMode;
+use App\Models\Payment;
 use App\Services\LoanService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -55,6 +56,7 @@ class LoanPaymentController extends Controller
         $data = $request->validate([
             'amount' => ['required', 'numeric', 'decimal:0,2', 'min:0.01', 'max:999999999999.99'],
             'mode' => ['sometimes', 'required', Rule::enum(LoanPaymentMode::class)],
+            'submission_key' => ['nullable', 'uuid'],
         ] + ($fromCollections ? self::FILTERS : []), [
             'amount.required' => 'Indica el monto que vas a cobrar.',
             'amount.numeric' => 'Indica un monto válido.',
@@ -65,12 +67,14 @@ class LoanPaymentController extends Controller
         ]);
         $amount = (float) $data['amount'];
         $mode = isset($data['mode']) ? LoanPaymentMode::from($data['mode']) : LoanPaymentMode::Installments;
-        $payment = $service->pay($loan, $amount, $mode);
+        $payment = $service->pay($loan, $amount, $mode, $data['submission_key'] ?? null);
         $applied = 'RD$ '.number_format($payment->amount, 2);
         $message = (float) $payment->amount < $amount
             ? "Se registró solo el saldo pendiente de {$applied}. Referencia: {$payment->reference}."
             : "Pago de {$applied} registrado. Referencia: {$payment->reference}.";
-        if ($mode !== LoanPaymentMode::Installments) {
+        if (! $payment->wasRecentlyCreated) {
+            $message = "Esta operación ya fue registrada. Referencia: {$payment->reference}.";
+        } elseif ($mode !== LoanPaymentMode::Installments) {
             $extra = number_format($payment->extra_principal, 2);
             $message .= " Abono a capital: RD$ {$extra}. Se actualizó el calendario de cuotas.";
         }
@@ -80,5 +84,14 @@ class LoanPaymentController extends Controller
             : to_route('loans.show', $loan);
 
         return $destination->with('success', $message);
+    }
+
+    public function reverse(Request $request, Loan $loan, Payment $payment, LoanService $service): RedirectResponse
+    {
+        abort_unless($loan->id === $payment->loan_id, 404);
+        $data = $request->validate(['reason' => ['required', 'string', 'min:8', 'max:500']]);
+        $reversal = $service->reversePayment($loan, $payment, $data['reason']);
+
+        return to_route('loans.show', $loan)->with('success', 'Se registró el reverso '.$reversal->reference.'.');
     }
 }

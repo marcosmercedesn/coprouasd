@@ -11,7 +11,7 @@ class DocumentController extends Controller
 {
     public function download(Document $document, AuditService $audit): StreamedResponse
     {
-        abort_unless(auth()->user()->hasAnyRole('cooperative_admin', 'loan_officer', 'auditor') || auth()->user()->person_id === $document->membership?->person_id, 403);
+        abort_unless(auth()->user()->hasAnyRole('cooperative_admin', 'loan_officer', 'auditor', 'member') && auth()->user()->canViewMembership($document->membership), 404);
         $audit->record('document.downloaded', $document);
 
         return Storage::disk('local')->download($document->path, $document->name);

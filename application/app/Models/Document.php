@@ -10,6 +10,8 @@ class Document extends Model
 {
     use BelongsToCooperative;
 
+    public const TYPE_LABELS = ['identification' => 'Identificación', 'income' => 'Ingresos', 'guarantee' => 'Garantía', 'other' => 'Otro'];
+
     protected $fillable = ['cooperative_id', 'membership_id', 'loan_application_id', 'uploaded_by', 'type', 'name', 'path', 'mime_type', 'size'];
 
     public function membership(): BelongsTo

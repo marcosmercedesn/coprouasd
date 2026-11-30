@@ -58,7 +58,7 @@ class DatabaseSeeder extends Seeder
 
                 if ($number <= 10) {
                     $approved = $number % 2 === 0;
-                    $application = LoanApplication::create(['cooperative_id' => $cooperative->id, 'membership_id' => $membership->id, 'loan_product_id' => $product->id, 'amount' => 50000 + $number * 20000, 'term_months' => 12, 'purpose' => 'Mejora del hogar', 'status' => $approved ? 'approved' : 'submitted', 'score_snapshot' => 650 + $number * 20, 'recommendation' => 'Evaluación favorable sujeta a revisión humana.']);
+                    $application = LoanApplication::create(['cooperative_id' => $cooperative->id, 'membership_id' => $membership->id, 'loan_product_id' => $product->id, 'product_terms' => $product->refresh()->terms(), 'amount' => 50000 + $number * 20000, 'term_months' => 12, 'purpose' => 'Mejora del hogar', 'status' => $approved ? 'disbursed' : 'submitted', 'score_snapshot' => 650 + $number * 20, 'recommendation' => 'Evaluación favorable sujeta a revisión humana.']);
                     if ($approved) {
                         $loan = Loan::create(['cooperative_id' => $cooperative->id, 'loan_application_id' => $application->id, 'loan_number' => sprintf('%s-PRE-%05d', strtoupper(substr($slug, 0, 3)), intdiv($number, 2)), 'principal' => $application->amount, 'annual_rate' => 18, 'outstanding_balance' => $application->amount, 'status' => 'active', 'disbursed_at' => today()->subMonth()]);
                         for ($installment = 1; $installment <= 12; $installment++) {

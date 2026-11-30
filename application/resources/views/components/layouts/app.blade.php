@@ -23,6 +23,7 @@
                 <a class="{{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}"><i data-lucide="layout-dashboard"></i><span>Resumen</span></a>
                 @if(auth()->user()->isPlatformAdmin())
                     <a class="{{ request()->routeIs('cooperatives') ? 'active' : '' }}" href="{{ route('cooperatives') }}"><i data-lucide="building-2"></i><span>Cooperativas</span></a>
+                    <a class="{{ request()->routeIs('members', 'members.*') ? 'active' : '' }}" href="{{ route('members') }}"><i data-lucide="users"></i><span>Socios</span></a>
                 @else
                     <a class="{{ request()->routeIs('members', 'members.*') ? 'active' : '' }}" href="{{ route('members') }}"><i data-lucide="users"></i><span>Socios</span></a>
                     @if(auth()->user()->hasAnyRole('cooperative_admin','cashier','auditor','member'))
@@ -45,6 +46,7 @@
                         <a class="{{ request()->routeIs('documents*') ? 'active' : '' }}" href="{{ route('documents') }}"><i data-lucide="folder-lock"></i><span>Documentos</span></a>
                     @endif
                     @if(auth()->user()->role === 'cooperative_admin')
+                        <a class="{{ request()->routeIs('loan-products') ? 'active' : '' }}" href="{{ route('loan-products') }}"><i data-lucide="sliders-horizontal"></i><span>Productos de préstamo</span></a>
                         <a class="{{ request()->routeIs('users') ? 'active' : '' }}" href="{{ route('users') }}"><i data-lucide="user-cog"></i><span>Usuarios</span></a>
                     @endif
                 @endif

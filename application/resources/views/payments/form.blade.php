@@ -13,6 +13,7 @@
     @if($loan->status === 'active' && $payoff > 0)
         <form method="post" action="{{ $action }}" class="form-grid" x-data="{ submitting: false }" x-on:submit="submitting = true">
             @csrf
+            <input type="hidden" name="submission_key" value="{{ \Illuminate\Support\Str::uuid() }}">
             <label>Tipo de pago
                 <select name="mode">
                     @foreach(\App\Models\LoanPaymentMode::cases() as $mode)

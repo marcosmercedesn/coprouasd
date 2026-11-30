@@ -11,6 +11,10 @@ class Membership extends Model
 {
     use BelongsToCooperative;
 
+    public const STATUS_LABELS = ['pending' => 'Pendiente de afiliación', 'active' => 'Activo', 'rejected' => 'Rechazada', 'suspended' => 'Suspendida', 'withdrawn' => 'Retirada'];
+
+    public const STATUS_TRANSITIONS = ['pending' => ['active', 'rejected'], 'active' => ['suspended', 'withdrawn'], 'suspended' => ['active', 'withdrawn']];
+
     protected $fillable = ['cooperative_id', 'person_id', 'member_number', 'status', 'joined_at', 'decision_reason'];
 
     protected function casts(): array
@@ -36,6 +40,16 @@ class Membership extends Model
     public function loanApplications(): HasMany
     {
         return $this->hasMany(LoanApplication::class);
+    }
+
+    public function documents(): HasMany
+    {
+        return $this->hasMany(Document::class);
+    }
+
+    public function correctionRequests(): HasMany
+    {
+        return $this->hasMany(MemberCorrectionRequest::class);
     }
 
     public function notes(): HasMany

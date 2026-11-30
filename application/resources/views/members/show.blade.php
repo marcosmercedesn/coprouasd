@@ -12,7 +12,7 @@
         <section class="panel">
             <div class="panel-heading">
                 <h3>Datos personales y membresía</h3>
-                <span class="badge {{ $membership->status === 'active' ? 'success' : 'warning' }}">{{ ['active' => 'Activo', 'pending' => 'Pendiente'][$membership->status] ?? $membership->status }}</span>
+                <span class="badge {{ $membership->status === 'active' ? 'success' : 'warning' }}">{{ \App\Models\Membership::STATUS_LABELS[$membership->status] ?? $membership->status }}</span>
             </div>
             <dl class="form-grid record-details">
                 <div><dt>Documento</dt><dd>{{ $person->document_number }}</dd></div>
@@ -22,8 +22,30 @@
                 <div><dt>Fecha de nacimiento</dt><dd>{{ $person->birth_date?->format('d/m/Y') ?? 'No registrada' }}</dd></div>
                 <div><dt>Ingreso mensual</dt><dd>RD$ {{ number_format($person->monthly_income, 2) }}</dd></div>
                 <div class="span-2"><dt>Dirección</dt><dd>{{ $person->address ?? 'No registrada' }}</dd></div>
+                @if($membership->decision_reason)<div class="span-2"><dt>Motivo del estado</dt><dd>{{ $membership->decision_reason }}</dd></div>@endif
             </dl>
         </section>
+        @if(auth()->user()->role === 'cooperative_admin' && isset(\App\Models\Membership::STATUS_TRANSITIONS[$membership->status]))
+            <details class="panel disclosure" @if($errors->membershipStatus->any()) open @endif>
+                <summary>Decidir estado de membresía</summary>
+                <form method="post" class="form-grid" action="{{ route('members.status', $membership) }}">
+                    @csrf
+                    <label>Nuevo estado<select name="status" required>
+                        <option value="">Selecciona</option>
+                        @foreach(\App\Models\Membership::STATUS_TRANSITIONS[$membership->status] as $status)
+                            <option value="{{ $status }}" @selected(old('status') === $status)>{{ \App\Models\Membership::STATUS_LABELS[$status] }}</option>
+                        @endforeach
+                    </select></label>
+                    <label>Motivo<textarea name="reason" minlength="8" maxlength="500" required>{{ old('reason') }}</textarea></label>
+                    @if($errors->membershipStatus->any())
+                        <ul class="notice form-errors span-2" role="alert">
+                            @foreach($errors->membershipStatus->all() as $error)<li>{{ $error }}</li>@endforeach
+                        </ul>
+                    @endif
+                    <div class="form-actions"><button class="button primary" type="submit">Registrar decisión</button></div>
+                </form>
+            </details>
+        @endif
 
         @if($canEdit)
             <details class="panel disclosure" @if($errors->profile->any()) open @endif>
@@ -96,11 +118,12 @@
                                         @else
                                             Sin préstamo desembolsado
                                         @endif
+                                        <small><a class="text-link" href="{{ route('loans.applications.show', $application) }}">Ver solicitud</a></small>
                                     </td>
-                                    <td>{{ $application->product->name }}</td>
+                                    <td>{{ $application->productName() }}</td>
                                     <td>RD$ {{ number_format($application->amount, 2) }}</td>
                                     <td>{{ $application->created_at->format('d/m/Y') }}</td>
-                                    <td>{{ $loan ? (\App\Models\Loan::STATUS_LABELS[$loan->status] ?? $loan->status) : (['submitted' => 'En revisión', 'approved' => 'Aprobada', 'rejected' => 'Rechazada'][$application->status] ?? $application->status) }}</td>
+                                    <td>{{ $loan ? (\App\Models\Loan::STATUS_LABELS[$loan->status] ?? $loan->status) : $application->statusLabel() }}</td>
                                     <td>{{ $loan ? 'RD$ '.number_format($loan->outstanding_balance, 2) : '—' }}</td>
                                 </tr>
                             @empty
@@ -110,6 +133,47 @@
                     </table>
                 </div>
                 <x-page-links :pages="$applications" label="Páginas de préstamos y solicitudes" />
+            </section>
+        @endif
+
+        @if($corrections)
+            <section class="panel" id="correcciones">
+                <h3>Solicitudes de corrección</h3>
+                @if($errors->correction->any())
+                    <ul class="notice form-errors" role="alert">
+                        @foreach($errors->correction->all() as $error)<li>{{ $error }}</li>@endforeach
+                    </ul>
+                @endif
+                @if(auth()->user()->role === 'member')
+                    <form method="post" class="form-grid" action="{{ route('members.corrections.store', $membership) }}">
+                        @csrf
+                        <label>Tipo<select name="kind">@foreach(\App\Models\MemberCorrectionRequest::KINDS as $key => $label)<option value="{{ $key }}">{{ $label }}</option>@endforeach</select></label>
+                        <label class="span-2">Qué se debe corregir<textarea name="description" rows="2" minlength="10" maxlength="1000" required>{{ old('description') }}</textarea></label>
+                        <div class="form-actions"><button class="button primary" type="submit">Solicitar corrección</button></div>
+                    </form>
+                @endif
+                @forelse($corrections as $correction)
+                    <article class="record-note">
+                        <strong>{{ \App\Models\MemberCorrectionRequest::KINDS[$correction->kind] }} · {{ \App\Models\MemberCorrectionRequest::STATUSES[$correction->status] }}</strong>
+                        <time class="count">{{ $correction->created_at->format('d/m/Y H:i') }}</time>
+                        <p>{{ $correction->description }}</p>
+                        @if($correction->resolution)<p><strong>Resolución:</strong> {{ $correction->resolution }}</p>@endif
+                        @if(auth()->user()->role === 'cooperative_admin' && $correction->status === 'pending')
+                            <details class="disclosure">
+                                <summary>Resolver solicitud</summary>
+                                <form method="post" class="form-grid" action="{{ route('members.corrections.resolve', ['membership' => $membership, 'correction' => $correction]) }}">
+                                    @csrf
+                                    <label class="span-2">Resolución<textarea name="resolution" minlength="8" maxlength="1000" required></textarea></label>
+                                    <p class="count span-2">Corrige primero el dato en su módulo. La resolución no modifica datos automáticamente.</p>
+                                    <div class="form-actions"><button name="status" value="rejected" class="button ghost">Rechazar</button><button name="status" value="approved" class="button primary">Aprobar corrección</button></div>
+                                </form>
+                            </details>
+                        @endif
+                    </article>
+                @empty
+                    <p class="empty">Todavía no hay solicitudes de corrección.</p>
+                @endforelse
+                <x-page-links :pages="$corrections" label="Páginas de solicitudes de corrección" />
             </section>
         @endif
 

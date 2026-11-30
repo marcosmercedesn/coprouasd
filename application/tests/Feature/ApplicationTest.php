@@ -2,22 +2,31 @@
 
 namespace Tests\Feature;
 
+use App\Livewire\Cooperatives;
+use App\Livewire\LoanProducts;
+use App\Livewire\Loans;
+use App\Livewire\Members;
 use App\Livewire\Savings;
+use App\Livewire\Scores;
+use App\Livewire\Users;
 use App\Models\Cooperative;
 use App\Models\Document;
 use App\Models\Loan;
 use App\Models\LoanApplication;
 use App\Models\LoanPaymentMode;
+use App\Models\LoanProduct;
 use App\Models\Membership;
 use App\Models\SavingsAccount;
 use App\Models\SavingsTransaction;
 use App\Models\User;
+use App\Services\CreditWorkflow;
 use App\Services\LoanService;
 use App\Services\SavingsService;
 use App\Services\ScoreService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -70,6 +79,60 @@ class ApplicationTest extends TestCase
         $this->actingAs($cashier)->get('/cooperativas')->assertForbidden();
     }
 
+    public function test_member_dashboard_excludes_other_applicants_and_inactive_accounts_lose_access(): void
+    {
+        $member = User::where('email', 'socio1@horizonte.test')->sole();
+        $this->actingAs($member)->get('/dashboard')->assertOk()->assertSeeText('Mis ahorros')->assertDontSeeText('María Fernández')->assertDontSeeText('Score 710');
+
+        $cashier = User::where('email', 'caja@horizonte.test')->sole();
+        $other = User::where('email', 'caja@progreso.test')->sole();
+        $this->actingAs(User::where('email', 'admin@horizonte.test')->sole());
+        Livewire::test(Users::class)->call('toggle', $other->id)->assertStatus(404);
+        $this->assertTrue($other->fresh()->active);
+        Livewire::test(Users::class)->set("roleChanges.{$other->id}", 'auditor')->call('changeStaffRole', $other->id)->assertStatus(404);
+        $this->assertSame('cashier', $other->fresh()->role);
+        $officer = User::where('email', 'credito@horizonte.test')->sole();
+        Livewire::test(Users::class)->set("roleChanges.{$officer->id}", 'auditor')->call('changeStaffRole', $officer->id)->assertHasNoErrors();
+        $this->assertSame('auditor', $officer->fresh()->role);
+        Livewire::test(Users::class)->call('toggle', $cashier->id)->assertHasNoErrors();
+        $this->actingAs($cashier->fresh())->get(route('collections.index'))->assertRedirect(route('login'));
+        $this->assertGuest();
+    }
+
+    public function test_new_cooperative_administrator_receives_a_single_use_password_setup_link(): void
+    {
+        $this->actingAs(User::where('role', 'platform_admin')->sole());
+        $email = 'new-cooperative@example.test';
+        $result = Livewire::test(Cooperatives::class)->set('name', 'Cooperativa Prueba')->set('adminName', 'Admin Prueba')->set('adminEmail', $email)->call('save')->assertHasNoErrors();
+        $this->assertSame(1, preg_match('/<input type="url" readonly value="([^"]+)"/', $result->html(), $matches));
+        $link = html_entity_decode($matches[1]);
+        $admin = User::where('email', $email)->sole();
+        $this->assertFalse(Hash::check('Orcodom2026!', $admin->password));
+        auth()->logout();
+        $this->get($link)->assertOk()->assertHeader('Referrer-Policy', 'no-referrer')->assertSeeText('Configurar contraseña');
+        $values = ['email' => $email, 'password' => 'AccesoFicticio!2026', 'password_confirmation' => 'AccesoFicticio!2026'];
+        $this->post($link, $values)->assertRedirect(route('login'));
+        $this->assertTrue(Hash::check($values['password'], $admin->fresh()->password));
+        $this->from($link)->post($link, $values)->assertRedirect($link)->assertSessionHasErrors('email');
+    }
+
+    public function test_affiliation_must_be_approved_before_a_member_can_be_invited(): void
+    {
+        $admin = User::where('email', 'admin@horizonte.test')->sole();
+        $this->actingAs($admin);
+        $email = 'ficticio@example.test';
+        Livewire::test(Members::class)->set('showForm', true)->set('document_number', 'AFFILIATION-TEST-1')
+            ->set('first_name', 'Socio')->set('last_name', 'Ficticio')->set('email', $email)->set('monthly_income', '10000')
+            ->call('save')->assertHasNoErrors();
+        $membership = Membership::whereHas('person', fn ($query) => $query->where('email', $email))->sole();
+        $this->assertSame('pending', $membership->status);
+        $form = Livewire::test(Users::class)->set('role', 'member')->set('email', $email)->set('membershipId', $membership->id);
+        $form->call('save')->assertHasErrors('membershipId');
+        $this->post(route('members.status', $membership), ['status' => 'active', 'reason' => 'Afiliación verificada'])->assertRedirect(route('members.show', $membership));
+        $form->call('save')->assertHasNoErrors()->assertSeeText('Enlace privado de acceso');
+        $this->assertDatabaseHas('users', ['email' => $email, 'person_id' => $membership->person_id, 'cooperative_id' => $admin->cooperative_id, 'role' => 'member']);
+    }
+
     public function test_tenant_scope_prevents_cross_cooperative_queries(): void
     {
         $user = User::where('email', 'admin@horizonte.test')->firstOrFail();
@@ -93,6 +156,29 @@ class ApplicationTest extends TestCase
         $this->assertSame($initial, (float) $account->fresh()->balance);
         $this->assertSame($transaction->id, $reversal->reversal_of_id);
         $this->assertSame(2, SavingsTransaction::whereIn('id', [$transaction->id, $reversal->id])->count());
+    }
+
+    public function test_closed_savings_rejects_posting_and_an_older_movement_can_be_reversed_once(): void
+    {
+        $this->actingAs(User::where('email', 'admin@horizonte.test')->sole());
+        $account = SavingsAccount::oldest('id')->firstOrFail();
+        $service = app(SavingsService::class);
+        $key = (string) Str::uuid();
+        $deposit = $service->post($account, 'deposit', 25, 'Movimiento de prueba', $key);
+        $this->assertSame($deposit->id, $service->post($account, 'deposit', 25, 'Movimiento de prueba', $key)->id);
+        for ($i = 0; $i < 20; $i++) {
+            $service->post($account, 'deposit', 1);
+        }
+        $account->update(['status' => 'closed']);
+        $detail = route('savings.show', ['account' => $account, 'page' => 2]);
+        $reverse = route('savings.reverse', ['account' => $account, 'transaction' => $deposit]);
+        $this->get($detail)->assertOk()->assertSee($reverse);
+        $this->post($reverse, ['reason' => 'Corrección de caja verificada'])->assertRedirect(route('savings.show', $account));
+        $this->from($detail)->post($reverse, ['reason' => 'Corrección duplicada'])->assertSessionHasErrors('transaction');
+        $this->assertSame('25.00', $deposit->fresh()->amount);
+        $this->assertSame('25.00', $deposit->reversal()->sole()->amount);
+        $this->get(route('pdf.savings.receipt', ['account' => $account, 'transaction' => $deposit]))->assertOk()->assertHeader('content-type', 'application/pdf');
+        Livewire::test(Savings::class)->set('accountId', $account->id)->set('amount', '10')->call('post')->assertHasErrors('accountId');
     }
 
     public function test_savings_directory_searches_by_socio_and_account_number_and_resets_pagination(): void
@@ -169,14 +255,59 @@ class ApplicationTest extends TestCase
         $this->assertLessThanOrEqual(1000, $calculation->score);
     }
 
+    public function test_shared_score_requires_member_consent_and_revocation_hides_consolidated_results(): void
+    {
+        $member = User::where('email', 'socio1@horizonte.test')->sole();
+        $otherAdmin = User::where('email', 'admin@progreso.test')->sole();
+        $this->actingAs($member);
+        $membership = Membership::with('person')->where('person_id', $member->person_id)->sole();
+        $localBalance = (float) $membership->savingsAccounts()->sum('balance');
+        $other = Membership::create(['person_id' => $member->person_id, 'cooperative_id' => $otherAdmin->cooperative_id, 'member_number' => 'TEST-COMPARTIDO', 'status' => 'active']);
+        SavingsAccount::create(['cooperative_id' => $other->cooperative_id, 'membership_id' => $other->id, 'account_number' => 'TEST-SCORE-SHARE', 'balance' => '40000', 'status' => 'active']);
+        $scores = app(ScoreService::class);
+        $local = $scores->calculate($membership->person);
+        $this->assertEquals($localBalance, $local->input_snapshot['savings']);
+        $this->assertFalse($local->consolidated);
+
+        Livewire::test(Scores::class)->call('changeConsent', true)->assertSeeText('Alcance consolidado autorizado');
+        $global = $scores->calculate($membership->person);
+        $this->assertEquals($localBalance + 40000, $global->input_snapshot['savings']);
+        $this->actingAs($otherAdmin);
+        $otherResult = $scores->calculate($other->person()->firstOrFail());
+        $this->assertSame($global->score, $otherResult->score);
+        $this->assertSame($global->factors, $otherResult->factors);
+        Livewire::test(Scores::class)->set('membershipId', $other->id)->call('consult')->assertSeeText('Alcance consolidado autorizado')->assertDontSee('TEST-SCORE-SHARE')->assertDontSee('40000');
+
+        $this->actingAs($member);
+        Livewire::test(Scores::class)->call('changeConsent', false)->assertSeeText('Alcance local de esta cooperativa');
+        $this->assertSame($local->id, $scores->visibleResults($membership->fresh('person'))->firstOrFail()->id);
+    }
+
+    public function test_approved_score_correction_records_a_new_result_without_overwriting_history(): void
+    {
+        $member = User::where('email', 'socio1@horizonte.test')->sole();
+        $this->actingAs($member);
+        $membership = Membership::with('person')->where('person_id', $member->person_id)->sole();
+        $baseline = $membership->person->scoreCalculations()->count();
+        $profile = route('members.show', $membership);
+        $this->post(route('members.corrections.store', $membership), ['kind' => 'score', 'description' => 'Verificar el saldo utilizado por el score.'])->assertRedirect($profile.'#correcciones');
+        $request = $membership->correctionRequests()->sole();
+        $this->actingAs(User::where('email', 'admin@horizonte.test')->sole())
+            ->post(route('members.corrections.resolve', ['membership' => $membership, 'correction' => $request]), [
+                'status' => 'approved', 'resolution' => 'Se revisaron las entradas; se solicitó un nuevo cálculo.',
+            ])->assertRedirect($profile.'#correcciones');
+        $this->assertSame($baseline + 1, $membership->person->scoreCalculations()->count());
+        $this->assertSame('approved', $request->fresh()->status);
+    }
+
     public function test_complete_credit_flow_approves_disburses_and_pays(): void
     {
         $officer = User::where('email', 'credito@horizonte.test')->firstOrFail();
         $this->actingAs($officer);
         $application = LoanApplication::where('status', 'submitted')->firstOrFail();
-        $loan = app(LoanService::class)->approveAndDisburse($application, 'Capacidad verificada en prueba automatizada');
+        $loan = $this->disburseThroughWorkflow($application);
         $this->assertCount($application->term_months, $loan->installments);
-        $this->assertSame('approved', $application->fresh()->status);
+        $this->assertSame('disbursed', $application->fresh()->status);
 
         $this->actingAs(User::where('email', 'caja@horizonte.test')->firstOrFail());
         $before = (float) $loan->outstanding_balance;
@@ -242,7 +373,7 @@ class ApplicationTest extends TestCase
         $account = $membership->savingsAccounts()->sole();
         $profile = route('members.show', $membership);
         $this->get($profile)->assertOk()->assertSeeText('Sin préstamo desembolsado')->assertDontSeeText('Ver detalle');
-        $loan = app(LoanService::class)->approveAndDisburse($membership->loanApplications()->sole(), 'Capacidad verificada');
+        $loan = $this->disburseThroughWorkflow($membership->loanApplications()->sole());
         $notes = route('members.notes.store', $membership);
         $body = 'Confirmar <b>teléfono</b> con el socio.';
 
@@ -276,7 +407,7 @@ class ApplicationTest extends TestCase
         $membership = Membership::where('person_id', $member->person_id)->sole();
         $otherLoan = Loan::firstOrFail();
         $otherAccount = $otherLoan->application->membership->savingsAccounts()->sole();
-        $loan = app(LoanService::class)->approveAndDisburse($membership->loanApplications()->sole(), 'Capacidad verificada');
+        $loan = $this->disburseThroughWorkflow($membership->loanApplications()->sole());
         $payment = app(LoanService::class)->pay($loan, 5000);
         $loan->installments()->latest('number')->firstOrFail()->update(['due_date' => today()->subDay()]);
 
@@ -465,6 +596,35 @@ class ApplicationTest extends TestCase
         $this->assertSame(0, $loan->unpaidInstallments()->count());
     }
 
+    public function test_latest_prepayment_can_be_reversed_and_cash_report_shows_both_operations(): void
+    {
+        $admin = User::where('email', 'admin@horizonte.test')->sole();
+        $this->actingAs($admin);
+        $loan = Loan::oldest('id')->firstOrFail();
+        $first = $loan->installments()->oldest('number')->firstOrFail();
+        $first->update(['due_date' => today()->addDay()]);
+        $original = $loan->installments()->orderBy('number')->get()->map(fn ($item) => $item->only('number', 'principal_due', 'interest_due', 'amount_paid', 'status'))->all();
+        $detail = route('loans.show', $loan);
+        $key = (string) Str::uuid();
+        $payload = ['amount' => '40000.00', 'mode' => 'shorten_term', 'submission_key' => $key];
+        $this->post(route('loans.payments.store', $loan), $payload)->assertRedirect($detail);
+        $this->post(route('loans.payments.store', $loan), $payload)->assertRedirect($detail);
+        $payment = $loan->payments()->sole();
+        $this->assertLessThan(count($original), $loan->installments()->count());
+        $reverse = route('loans.payments.reverse', ['loan' => $loan, 'payment' => $payment]);
+        $this->get($detail)->assertOk()->assertSee($reverse);
+        $this->post($reverse, ['reason' => 'Corrección de caja sobre abono anticipado'])->assertRedirect($detail);
+        $this->from($detail)->post($reverse, ['reason' => 'No repetir la corrección'])->assertSessionHasErrors('reversal');
+        $this->assertSame('90000.00', $loan->fresh()->outstanding_balance);
+        $this->assertEquals($original, $loan->installments()->orderBy('number')->get()->map(fn ($item) => $item->only('number', 'principal_due', 'interest_due', 'amount_paid', 'status'))->all());
+        $reversal = $payment->reversal()->sole();
+        $filters = ['from' => today()->toDateString(), 'until' => today()->toDateString(), 'actor' => $admin->id];
+        $this->get(route('reports.cash', $filters))->assertOk()->assertSeeText($payment->reference)->assertSeeText($reversal->reference)->assertSeeText('RD$ -40,000.00');
+        $csv = $this->get(route('reports.cash.export', $filters))->assertOk()->assertDownload()->streamedContent();
+        $this->assertStringContainsString($reversal->reference, $csv);
+        $this->assertDatabaseHas('audit_events', ['action' => 'loan.payment_reversed', 'auditable_id' => $reversal->id]);
+    }
+
     public function test_pdf_endpoints_generate_documents(): void
     {
         $this->actingAs(User::where('email', 'admin@horizonte.test')->firstOrFail());
@@ -561,5 +721,62 @@ class ApplicationTest extends TestCase
         }
 
         $this->get(route('reports', ['until' => '2000-01-01']))->assertOk()->assertSee('No hay préstamos que coincidan');
+    }
+
+    public function test_product_limits_and_frozen_terms_apply_through_separate_credit_roles(): void
+    {
+        $admin = User::where('email', 'admin@horizonte.test')->sole();
+        $officer = User::where('email', 'credito@horizonte.test')->sole();
+        $cashier = User::where('email', 'caja@horizonte.test')->sole();
+        $this->actingAs($admin);
+        $data = ['name' => 'Crédito prueba', 'annual_rate' => '18', 'minimum_amount' => '5000', 'maximum_amount' => '100000', 'minimum_term_months' => 6, 'maximum_term_months' => 24, 'active' => true, 'required_documents' => ['identification']];
+        Livewire::test(LoanProducts::class)->call('createProduct')->set('product', $data)->call('save')->assertHasNoErrors();
+        $product = LoanProduct::where('name', 'Crédito prueba')->sole();
+        $membership = Membership::oldest('id')->firstOrFail();
+        $this->get(route('loan-products'))->assertOk()->assertSee($product->name);
+
+        $this->actingAs($officer)->get(route('loan-products'))->assertForbidden();
+        $form = Livewire::test(Loans::class)->set('membershipId', $membership->id)->set('productId', $product->id)
+            ->set('amount', '2500')->set('termMonths', '12')->set('purpose', 'Solicitud de prueba');
+        $form->call('submit')->assertHasErrors('amount')->assertSee('El monto debe estar entre');
+        $form->set('amount', '10000')->set('termMonths', '3')->call('submit')->assertHasErrors('termMonths');
+        $form->set('termMonths', '12')->call('submit')->assertHasErrors('productId')->assertSee('Faltan documentos');
+        $form->call('simulate')->assertHasNoErrors()->assertSee('Cuota mensual estimada');
+        Document::create(['membership_id' => $membership->id, 'uploaded_by' => $officer->id, 'type' => 'identification', 'name' => 'identificacion.pdf', 'path' => 'fictional.pdf', 'mime_type' => 'application/pdf', 'size' => 1]);
+        $form->call('submit')->assertHasNoErrors();
+        $application = LoanApplication::where('purpose', 'Solicitud de prueba')->sole();
+        $this->assertSame('18.0000', $application->product_terms['annual_rate']);
+
+        $this->actingAs($admin);
+        Livewire::test(LoanProducts::class)->call('editProduct', $product->id)->set('product.annual_rate', '24')->set('product.active', false)->call('save')->assertHasNoErrors();
+        $this->assertSame(2, $product->fresh()->version);
+        $action = route('loans.applications.update', $application);
+        $reason = 'Condiciones verificadas en la prueba';
+        $this->post($action, ['action' => 'approve', 'reason' => $reason])->assertForbidden();
+        $this->actingAs($officer)->post($action, ['action' => 'assess', 'reason' => $reason])->assertRedirect();
+        $this->post($action, ['action' => 'approve', 'reason' => $reason])->assertForbidden();
+        $this->actingAs($admin)->post($action, ['action' => 'approve', 'reason' => $reason])->assertRedirect();
+        $this->assertNull($application->loan()->first());
+        $this->post($action, ['action' => 'disburse'])->assertForbidden();
+        $this->actingAs($cashier)->post($action, ['action' => 'disburse'])->assertRedirect();
+        $this->assertSame('18.0000', $application->loan()->sole()->annual_rate);
+        $this->assertSame($officer->id, $application->fresh()->assessed_by);
+        $this->assertSame($admin->id, $application->fresh()->decided_by);
+        $this->assertSame($cashier->id, $application->fresh()->disbursed_by);
+        $this->post($action, ['action' => 'disburse'])->assertForbidden();
+    }
+
+    private function disburseThroughWorkflow(LoanApplication $application): Loan
+    {
+        $initial = auth()->user();
+        $workflow = app(CreditWorkflow::class);
+        foreach (['assess' => 'loan_officer', 'approve' => 'cooperative_admin', 'disburse' => 'cashier'] as $action => $role) {
+            $actor = User::where('cooperative_id', $application->cooperative_id)->where('role', $role)->sole();
+            $this->actingAs($actor);
+            $workflow->transition($actor, $application, $action, $action === 'disburse' ? null : 'Capacidad verificada');
+        }
+        $this->actingAs($initial);
+
+        return $application->loan()->sole();
     }
 }

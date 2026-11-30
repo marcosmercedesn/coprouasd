@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class MemberController extends Controller
@@ -34,6 +35,9 @@ class MemberController extends Controller
                 : null,
             'notes' => $canAddNote || $user->role === 'auditor'
                 ? $membership->notes()->with('author')->latest('id')->paginate(10, pageName: 'notas')->withQueryString()
+                : null,
+            'corrections' => $user->hasAnyRole('cooperative_admin', 'member', 'auditor')
+                ? $membership->correctionRequests()->latest('id')->paginate(10, pageName: 'correcciones')->withQueryString()
                 : null,
         ]);
     }
@@ -86,6 +90,28 @@ class MemberController extends Controller
         });
 
         return to_route('members.show', $membership)->with('success', 'La nota interna fue agregada.');
+    }
+
+    public function changeStatus(Request $request, Membership $membership, AuditService $audit): RedirectResponse
+    {
+        $data = $request->validateWithBag('membershipStatus', [
+            'status' => ['required', Rule::in(array_keys(Membership::STATUS_LABELS))],
+            'reason' => ['required', 'string', 'min:8', 'max:500'],
+        ], ['reason.required' => 'Indica el motivo de la decisión.']);
+        DB::transaction(function () use ($membership, $data, $audit): void {
+            $membership = Membership::lockForUpdate()->findOrFail($membership->id);
+            if (! in_array($data['status'], Membership::STATUS_TRANSITIONS[$membership->status] ?? [], true)) {
+                throw ValidationException::withMessages(['status' => 'La transición ya no está disponible.'])->errorBag('membershipStatus');
+            }
+            $previous = $membership->status;
+            $membership->update([
+                'status' => $data['status'], 'decision_reason' => $data['reason'],
+                'joined_at' => $membership->joined_at ?? ($data['status'] === 'active' ? today() : null),
+            ]);
+            $audit->record('membership.status_changed', $membership, ['before' => $previous, 'after' => $data['status'], 'reason' => $data['reason']]);
+        });
+
+        return to_route('members.show', $membership)->with('success', 'La decisión de membresía quedó registrada.');
     }
 
     private function canEditProfile(User $user, Membership $membership): bool

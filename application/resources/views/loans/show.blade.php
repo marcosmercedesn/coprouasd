@@ -3,10 +3,11 @@
     @php($remaining = $loan->installments->where('status', '!=', 'paid'))
     <div class="stack-lg">
         <div class="toolbar">
-            <div><span class="eyebrow">{{ $application->product->name }}</span><h2>{{ $loan->loan_number }}</h2></div>
+            <div><span class="eyebrow">{{ $application->productName() }}</span><h2>{{ $loan->loan_number }}</h2></div>
             <div class="button-group">
                 <a class="button ghost" href="{{ route('loans') }}"><i data-lucide="arrow-left"></i> Volver a préstamos</a>
                 <a class="button secondary" href="{{ route('pdf.schedule', $loan) }}"><i data-lucide="download"></i> Calendario PDF</a>
+                <a class="button ghost" href="{{ route('pdf.loan.disbursement', $loan) }}">Comprobante de desembolso</a>
                 @if($payoff > 0)
                     <a class="button primary" href="#registrar-pago"><i data-lucide="wallet"></i> Registrar pago</a>
                 @endif
@@ -28,6 +29,7 @@
             <dl class="form-grid record-details">
                 <div><dt>Socio</dt><dd><a class="text-link" href="{{ route('members.show', $application->membership) }}">{{ $application->membership->person->full_name }}</a></dd></div>
                 <div><dt>Fecha de desembolso</dt><dd>{{ $loan->disbursed_at->format('d/m/Y') }}</dd></div>
+                <div><dt>Solicitud de origen</dt><dd><a class="text-link" href="{{ route('loans.applications.show', $application) }}">Ver solicitud #{{ $application->id }}</a></dd></div>
                 @if($remaining->isNotEmpty())
                     <div><dt>Saldo de la primera cuota pendiente</dt><dd>RD$ {{ number_format($remaining->first()->principal_due + $remaining->first()->interest_due - $remaining->first()->amount_paid, 2) }}</dd></div>
                     <div><dt>Último vencimiento pendiente</dt><dd>{{ $remaining->last()->due_date->format('d/m/Y') }}</dd></div>
@@ -70,21 +72,40 @@
 
         <section class="panel table-panel">
             <div class="panel-heading"><h3>Historial de pagos</h3><span class="count">{{ trans_choice('{1} :count pago|[0,*] :count pagos', $payments->total()) }}</span></div>
+            @foreach(['reason', 'reversal'] as $field)
+                @error($field)<p class="notice form-errors" role="alert">{{ $message }}</p>@enderror
+            @endforeach
             <div class="table-wrap">
                 <table>
-                    <thead><tr><th>Fecha</th><th>Referencia</th><th>Tipo de pago</th><th>Monto</th><th>Capital aplicado</th><th>Interés aplicado</th></tr></thead>
+                    <thead><tr><th>Fecha</th><th>Referencia</th><th>Tipo de pago</th><th>Monto</th><th>Capital aplicado</th><th>Interés aplicado</th><th>Estado</th></tr></thead>
                     <tbody>
                         @forelse($payments as $payment)
                             <tr>
                                 <td>{{ $payment->paid_at->format('d/m/Y H:i') }}</td>
-                                <td>{{ $payment->reference }}</td>
+                                <td><code>{{ $payment->reference }}</code><small><a class="text-link" href="{{ route('pdf.loan.payment.receipt', ['loan' => $loan, 'payment' => $payment]) }}">Comprobante PDF</a></small></td>
                                 <td>{{ $payment->mode->label() }} @if((float) $payment->extra_principal > 0)<small>Abono extra: RD$ {{ number_format($payment->extra_principal, 2) }}</small>@endif</td>
                                 <td>RD$ {{ number_format($payment->amount, 2) }}</td>
                                 <td>RD$ {{ number_format($payment->principal_applied, 2) }}</td>
                                 <td>RD$ {{ number_format($payment->interest_applied, 2) }}</td>
+                                <td>
+                                    @if($payment->reversal)
+                                        <span class="badge warning">Reversado</span><small>{{ $payment->reversal->reference }}</small>
+                                    @elseif($payment->id === $latestPaymentId && $payment->before_payment)
+                                        <details class="disclosure">
+                                            <summary>Reversar último pago</summary>
+                                            <form method="post" class="stack" action="{{ route('loans.payments.reverse', ['loan' => $loan, 'payment' => $payment]) }}">
+                                                @csrf
+                                                <label>Motivo<input name="reason" minlength="8" maxlength="500" required></label>
+                                                <button class="button danger" type="submit">Confirmar reverso</button>
+                                            </form>
+                                        </details>
+                                    @else
+                                        <span class="badge success">Registrado</span>
+                                    @endif
+                                </td>
                             </tr>
                         @empty
-                            <tr><td class="empty" colspan="6">Todavía no hay pagos registrados.</td></tr>
+                            <tr><td class="empty" colspan="7">Todavía no hay pagos registrados.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

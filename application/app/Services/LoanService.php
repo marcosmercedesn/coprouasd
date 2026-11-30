@@ -6,6 +6,7 @@ use App\Models\Installment;
 use App\Models\Loan;
 use App\Models\LoanApplication;
 use App\Models\LoanPaymentMode;
+use App\Models\LoanPaymentReversal;
 use App\Models\Payment;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -16,38 +17,45 @@ class LoanService
 {
     public function __construct(private AuditService $audit, private LoanAmortization $amortization) {}
 
-    public function approveAndDisburse(LoanApplication $application, string $reason): Loan
+    public static function monthlyPayment(float $principal, float $monthlyRate, int $term): float
     {
-        if ($application->status !== 'submitted') {
-            throw ValidationException::withMessages(['application' => 'La solicitud no está disponible para decisión.']);
-        }
+        return $monthlyRate > 0 ? $principal * $monthlyRate / (1 - (1 + $monthlyRate) ** -$term) : $principal / $term;
+    }
 
-        return DB::transaction(function () use ($application, $reason) {
-            $application->update(['status' => 'approved', 'decided_by' => auth()->id(), 'decision_reason' => $reason, 'decided_at' => now()]);
-            $product = $application->product;
+    public function disburse(LoanApplication $application): Loan
+    {
+        return DB::transaction(function () use ($application) {
+            $application = LoanApplication::lockForUpdate()->findOrFail($application->id);
+            $user = auth()->user();
+            abort_unless($user?->hasAnyRole('cashier') && $user->id !== $application->decided_by && $user->id !== $application->assessed_by, 403);
+            if ($application->status !== 'approved' || $application->decided_by === null || $application->product_terms === null || $application->loan()->exists()) {
+                throw ValidationException::withMessages(['review' => 'La solicitud no está aprobada para desembolso o ya fue desembolsada.']);
+            }
+            $annualRate = $application->product_terms['annual_rate'];
+            $application->update(['status' => 'disbursed', 'disbursed_by' => $user->id]);
             $loan = Loan::create([
                 'cooperative_id' => $application->cooperative_id,
                 'loan_application_id' => $application->id,
                 'loan_number' => 'PRE-'.str_pad((string) $application->id, 6, '0', STR_PAD_LEFT),
                 'principal' => $application->amount,
-                'annual_rate' => $product->annual_rate,
+                'annual_rate' => $annualRate,
                 'outstanding_balance' => $application->amount,
                 'status' => 'active',
                 'disbursed_at' => today(),
             ]);
-            $monthlyRate = (float) $product->annual_rate / 12 / 100;
+            $monthlyRate = (float) $annualRate / 1200;
             $principal = (float) $application->amount;
             $term = $application->term_months;
-            $payment = $monthlyRate > 0 ? $principal * ($monthlyRate * (1 + $monthlyRate) ** $term) / ((1 + $monthlyRate) ** $term - 1) : $principal / $term;
+            $payment = self::monthlyPayment($principal, $monthlyRate, $term);
             $balance = $principal;
             for ($number = 1; $number <= $term; $number++) {
                 $interest = round($balance * $monthlyRate, 2);
-                $principalDue = $number === $term ? $balance : round($payment - $interest, 2);
+                $principalDue = $number === $term ? $balance : min($balance, max(0, round($payment - $interest, 2)));
                 Installment::create([
                     'cooperative_id' => $application->cooperative_id,
                     'loan_id' => $loan->id,
                     'number' => $number,
-                    'due_date' => today()->addMonths($number),
+                    'due_date' => today()->addMonthsNoOverflow($number),
                     'principal_due' => $principalDue,
                     'interest_due' => $interest,
                     'amount_paid' => 0,
@@ -55,16 +63,10 @@ class LoanService
                 ]);
                 $balance = max(0, round($balance - $principalDue, 2));
             }
-            $this->audit->record('loan.approved_disbursed', $loan, ['amount' => $application->amount, 'reason' => $reason]);
+            $this->audit->record('loan.disbursed', $loan, ['amount' => $application->amount, 'application_id' => $application->id]);
 
             return $loan;
         });
-    }
-
-    public function reject(LoanApplication $application, string $reason): void
-    {
-        $application->update(['status' => 'rejected', 'decided_by' => auth()->id(), 'decision_reason' => $reason, 'decided_at' => now()]);
-        $this->audit->record('loan.rejected', $application, ['reason' => $reason]);
     }
 
     /** @return array{due: float, payoff: float}|null */
@@ -82,19 +84,26 @@ class LoanService
             : null;
     }
 
-    public function pay(Loan $loan, float $amount, LoanPaymentMode $mode = LoanPaymentMode::Installments): Payment
+    public function pay(Loan $loan, float $amount, LoanPaymentMode $mode = LoanPaymentMode::Installments, ?string $submissionKey = null): Payment
     {
         if (! is_finite($amount) || $amount < 0.01) {
             throw ValidationException::withMessages(['amount' => 'El monto del pago debe ser de al menos RD$ 0.01.']);
         }
 
-        return DB::transaction(function () use ($loan, $amount, $mode) {
+        return DB::transaction(function () use ($loan, $amount, $mode, $submissionKey) {
             $loan = Loan::query()->lockForUpdate()->findOrFail($loan->id);
+            if ($submissionKey && ($existing = $loan->payments()->where('submission_key', $submissionKey)->first())) {
+                return $existing;
+            }
             $installments = $loan->unpaidInstallments()->orderBy('number')->lockForUpdate()->get();
             $payoff = $installments->sum(fn (Installment $item) => LoanAmortization::scheduledTotal($item) - LoanAmortization::cents($item->amount_paid));
             if ($loan->status !== 'active' || $payoff <= 0) {
                 throw ValidationException::withMessages(['amount' => 'Este préstamo no tiene cuotas pendientes para cobrar.']);
             }
+            $snapshot = [
+                'balance' => $loan->outstanding_balance, 'status' => $loan->status,
+                'installments' => $installments->map(fn (Installment $item) => $item->only(['number', 'principal_due', 'interest_due', 'amount_paid', 'status']) + ['due_date' => $item->due_date->toDateString()])->all(),
+            ];
             $requested = LoanAmortization::cents($amount);
             $extraPrincipal = 0;
             $scheduleAudit = [];
@@ -141,6 +150,8 @@ class LoanService
                 'interest_applied' => $interestApplied / 100,
                 'mode' => $mode,
                 'extra_principal' => $extraPrincipal / 100,
+                'submission_key' => $submissionKey,
+                'before_payment' => $snapshot,
                 'paid_at' => now(),
             ]);
             $this->audit->record('loan.payment', $payment, [
@@ -151,6 +162,33 @@ class LoanService
             ] + $scheduleAudit);
 
             return $payment;
+        });
+    }
+
+    public function reversePayment(Loan $loan, Payment $payment, string $reason): LoanPaymentReversal
+    {
+        abort_unless(auth()->user()?->hasAnyRole('cooperative_admin'), 403);
+
+        return DB::transaction(function () use ($loan, $payment, $reason): LoanPaymentReversal {
+            $loan = Loan::lockForUpdate()->findOrFail($loan->id);
+            $latest = $loan->payments()->whereDoesntHave('reversal')->latest('id')->first();
+            if (! $latest || $latest->id !== $payment->id || ! $latest->before_payment) {
+                throw ValidationException::withMessages(['reversal' => 'Solo se puede reversar el último pago no reversado con un calendario anterior registrado.']);
+            }
+            $snapshot = $latest->before_payment;
+            foreach ($snapshot['installments'] as $item) {
+                $loan->installments()->updateOrCreate(['number' => $item['number']], $item + ['cooperative_id' => $loan->cooperative_id]);
+            }
+            $loan->update(['outstanding_balance' => $snapshot['balance'], 'status' => $snapshot['status']]);
+            $reversal = LoanPaymentReversal::create([
+                'cooperative_id' => $loan->cooperative_id, 'payment_id' => $latest->id,
+                'user_id' => auth()->id(), 'reference' => (string) Str::uuid(), 'reason' => $reason,
+            ]);
+            $this->audit->record('loan.payment_reversed', $reversal, [
+                'payment_id' => $latest->id, 'loan_id' => $loan->id, 'original_reference' => $latest->reference, 'reason' => $reason,
+            ]);
+
+            return $reversal;
         });
     }
 

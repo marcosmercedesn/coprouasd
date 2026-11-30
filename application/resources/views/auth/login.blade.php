@@ -11,14 +11,15 @@
         <section class="login-panel">
             <div class="login-card">
                 <span class="eyebrow">Acceso seguro</span><h2>Bienvenido de nuevo</h2><p>Ingresa con las credenciales asignadas a tu rol.</p>
+                @if(session('success'))<p class="notice success" role="status">{{ session('success') }}</p>@endif
                 <form method="POST" action="{{ route('login.store') }}" class="stack">@csrf
-                    <label>Correo electrónico<input name="email" type="email" value="{{ old('email', 'admin@horizonte.test') }}" required autofocus autocomplete="email"></label>
-                    <label>Contraseña<input name="password" type="password" value="Orcodom2026!" required autocomplete="current-password"></label>
+                    <label>Correo electrónico<input name="email" type="email" value="{{ old('email', app()->isLocal() ? 'admin@horizonte.test' : '') }}" required autofocus autocomplete="email"></label>
+                    <label>Contraseña<input name="password" type="password" required autocomplete="current-password"></label>
                     @error('email')<span class="field-error">{{ $message }}</span>@enderror
                     <label class="check"><input name="remember" type="checkbox"><span>Recordar este dispositivo</span></label>
                     <button class="button primary full" type="submit">Iniciar sesión</button>
                 </form>
-                <p class="demo-note">Entorno académico. Todas las operaciones y datos son ficticios.</p>
+                <p class="demo-note">Si olvidaste tu contraseña, solicita un enlace de acceso a la administración de tu cooperativa.</p>
             </div>
         </section>
     </main>

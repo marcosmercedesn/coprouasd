@@ -6,13 +6,14 @@ use App\Models\Loan;
 use App\Models\LoanApplication;
 use App\Models\LoanProduct;
 use App\Models\Membership;
-use App\Services\AuditService;
-use App\Services\LoanService;
-use App\Services\ScoreService;
+use App\Services\CreditWorkflow;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 class Loans extends Component
 {
+    use WithPagination;
+
     public ?int $membershipId = null;
 
     public ?int $productId = null;
@@ -21,48 +22,67 @@ class Loans extends Component
 
     public string $purpose = '';
 
-    public string $decisionReason = '';
+    public string $termMonths = '12';
 
-    public int $termMonths = 12;
+    public ?array $simulation = null;
 
-    public function submit(ScoreService $scores, AuditService $audit): void
+    public function submit(CreditWorkflow $workflow): void
     {
-        $data = $this->validate(['membershipId' => ['required', 'exists:memberships,id'], 'productId' => ['required', 'exists:loan_products,id'], 'amount' => ['required', 'numeric', 'min:1000'], 'termMonths' => ['required', 'integer', 'min:3', 'max:60'], 'purpose' => ['required', 'string', 'max:500']]);
-        $membership = Membership::with('person')->findOrFail($data['membershipId']);
-        $score = $membership->person->scoreCalculations()->latest('calculated_at')->first() ?? $scores->calculate($membership->person);
-        $application = LoanApplication::create(['cooperative_id' => auth()->user()->cooperative_id, 'membership_id' => $data['membershipId'], 'loan_product_id' => $data['productId'], 'amount' => $data['amount'], 'term_months' => $data['termMonths'], 'purpose' => $data['purpose'], 'status' => 'submitted', 'score_snapshot' => $score->score, 'recommendation' => $score->score !== null && $score->score >= 550 ? 'Evaluación favorable sujeta a revisión humana.' : 'Revisión reforzada recomendada.']);
-        $audit->record('loan.submitted', $application);
-        $this->reset(['membershipId', 'productId', 'amount', 'purpose']);
+        $user = auth()->user();
+        abort_unless($user->hasAnyRole('member', 'loan_officer', 'cooperative_admin'), 403);
+        $data = $this->validate($this->amountRules() + [
+            'membershipId' => ['required', 'integer', 'min:1'],
+            'purpose' => ['required', 'string', 'max:500'],
+        ], [], ['membershipId' => 'socio', 'productId' => 'producto', 'amount' => 'monto', 'termMonths' => 'plazo', 'purpose' => 'finalidad']);
+        $application = $workflow->submit($user, $data['membershipId'], $data['productId'], $data['amount'], (int) $data['termMonths'], $data['purpose']);
         session()->flash('success', 'La solicitud fue enviada para revisión humana.');
+        $this->redirectRoute('loans.applications.show', $application);
     }
 
-    public function approve(int $id, LoanService $service): void
+    public function simulate(CreditWorkflow $workflow): void
     {
-        abort_unless(auth()->user()->hasAnyRole('loan_officer', 'cooperative_admin'), 403);
-        $this->validate(['decisionReason' => ['required', 'string', 'min:8']]);
-        $service->approveAndDisburse(LoanApplication::findOrFail($id), $this->decisionReason);
-        $this->reset('decisionReason');
-        session()->flash('success', 'El préstamo fue aprobado, desembolsado y calendarizado.');
+        abort_unless(auth()->user()->hasAnyRole('member', 'loan_officer', 'cooperative_admin'), 403);
+        $this->reset('simulation');
+        $data = $this->validate($this->amountRules(), [], ['productId' => 'producto', 'amount' => 'monto', 'termMonths' => 'plazo']);
+        $product = LoanProduct::where('active', true)->findOrFail($data['productId']);
+        $monthly = $workflow->simulate($product, $data['amount'], (int) $data['termMonths']);
+        $this->simulation = ['monthly' => $monthly, 'total' => $monthly * (int) $data['termMonths']];
     }
 
-    public function reject(int $id, LoanService $service): void
+    public function updating(string $property): void
     {
-        abort_unless(auth()->user()->hasAnyRole('loan_officer', 'cooperative_admin'), 403);
-        $this->validate(['decisionReason' => ['required', 'string', 'min:8']]);
-        $service->reject(LoanApplication::findOrFail($id), $this->decisionReason);
-        $this->reset('decisionReason');
-        session()->flash('success', 'La solicitud fue rechazada con justificación.');
+        if (in_array($property, ['productId', 'amount', 'termMonths'], true)) {
+            $this->reset('simulation');
+        }
+    }
+
+    private function amountRules(): array
+    {
+        return [
+            'productId' => ['required', 'integer', 'min:1'],
+            'amount' => ['required', 'numeric', 'min:1', 'max:999999999999.99', 'decimal:0,2'],
+            'termMonths' => ['required', 'integer', 'min:1', 'max:360'],
+        ];
     }
 
     public function render()
     {
-        $personId = auth()->user()->role === 'member' ? auth()->user()->person_id : null;
+        $user = auth()->user();
+        $isMember = $user->role === 'member';
+        $ownMembership = fn ($query) => $query->when($isMember, fn ($membership) => $membership->where('person_id', $user->person_id));
+        $queueStatus = match ($user->role) {
+            'cooperative_admin' => 'assessed',
+            'loan_officer' => 'submitted',
+            'cashier' => 'approved',
+            default => '',
+        };
 
         return view('livewire.loans', [
-            'memberships' => Membership::with('person')->where('status', 'active')->when($personId, fn ($query) => $query->where('person_id', $personId))->get(),
-            'products' => LoanProduct::where('active', true)->get(),
-            'applications' => LoanApplication::with(['membership.person', 'product', 'loan'])->when($personId, fn ($query) => $query->whereHas('membership', fn ($membership) => $membership->where('person_id', $personId)))->latest()->get(),
-            'loans' => Loan::with('application.membership.person')->when($personId, fn ($query) => $query->whereHas('application.membership', fn ($membership) => $membership->where('person_id', $personId)))->latest()->get(),
+            'memberships' => $ownMembership(Membership::with('person')->where('status', 'active'))->get(),
+            'products' => LoanProduct::where('active', true)->orderBy('name')->get(),
+            'applications' => LoanApplication::with(['membership.person', 'product', 'loan'])->whereHas('membership', $ownMembership)
+                ->orderByRaw('CASE WHEN status = ? THEN 0 ELSE 1 END', [$queueStatus])->latest('id')->paginate(15, pageName: 'solicitudes'),
+            'loans' => Loan::with('application.membership.person')->whereHas('application.membership', $ownMembership)->latest('id')->paginate(15, pageName: 'cartera'),
         ])
             ->layout('components.layouts.app', ['title' => 'Préstamos']);
     }

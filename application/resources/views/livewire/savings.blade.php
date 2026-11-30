@@ -83,7 +83,7 @@
         @error('transaction')<p class="empty field-error" role="alert">{{ $message }}</p>@enderror
         <div class="table-wrap">
             <table>
-                <thead><tr><th>Referencia</th><th>Cuenta y socio</th><th>Tipo</th><th>Monto</th><th>Saldo</th><th>Fecha</th><th></th></tr></thead>
+                <thead><tr><th>Referencia</th><th>Cuenta y socio</th><th>Tipo</th><th>Monto</th><th>Saldo</th><th>Fecha</th></tr></thead>
                 <tbody>
                     @forelse($transactions as $transaction)
                         <tr wire:key="savings-movement-{{ $transaction->id }}">
@@ -96,14 +96,9 @@
                             <td>{{ $transaction->account->currency }} {{ number_format($transaction->amount, 2) }}</td>
                             <td>{{ $transaction->account->currency }} {{ number_format($transaction->balance_after, 2) }}</td>
                             <td>{{ $transaction->effective_at->format('d/m/Y H:i') }}</td>
-                            <td>
-                                @if(auth()->user()->role === 'cooperative_admin' && ! $transaction->reversal_of_id)
-                                    <button class="icon-button small" wire:click="reverse({{ $transaction->id }})" title="Reversar" aria-label="Reversar movimiento {{ $transaction->reference }}"><i data-lucide="undo-2"></i></button>
-                                @endif
-                            </td>
                         </tr>
                     @empty
-                        <tr><td class="empty" colspan="7">No hay movimientos recientes.</td></tr>
+                        <tr><td class="empty" colspan="6">No hay movimientos recientes.</td></tr>
                     @endforelse
                 </tbody>
             </table>
