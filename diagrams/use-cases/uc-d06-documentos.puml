@@ -1,0 +1,28 @@
+@startuml
+title UC-D06 · Expediente documental
+left to right direction
+skinparam shadowing false
+actor Socio
+actor "Administrador de cooperativa" as Admin
+actor "Oficial de crédito" as Oficial
+actor Auditor
+rectangle ORCODOM {
+  usecase "Cargar documento de membresía" as Cargar
+  usecase "Vincular a solicitud de préstamo" as Asociar
+  usecase "Consultar expediente documental" as Consultar
+  usecase "Descargar documento autorizado" as Descargar
+}
+Socio -- Cargar
+Socio -- Consultar
+Socio -- Descargar
+Admin -- Cargar
+Admin -- Consultar
+Admin -- Descargar
+Oficial -- Cargar
+Oficial -- Consultar
+Oficial -- Descargar
+Auditor -- Consultar
+Auditor -- Descargar
+Asociar ..> Cargar : <<extend>>
+note right of Asociar : La solicitud debe pertenecer\na la membresía seleccionada.
+@enduml

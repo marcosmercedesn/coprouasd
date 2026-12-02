@@ -1,0 +1,21 @@
+@startuml
+title S03 · Iniciar sesión y abrir el panel del usuario
+hide footbox
+autonumber
+actor Usuario
+control AuthController as Acceso
+boundary "Livewire: Dashboard" as Panel
+database "Base de datos / sesión" as BD
+Usuario -> Acceso : Enviar correo y contraseña
+Acceso -> Acceso : Validar campos y limitar intentos en la ruta
+Acceso -> BD : Verificar credenciales y cuenta activa
+alt Cuenta activa con credenciales válidas
+    Acceso -> BD : Regenerar sesión y registrar auth.login
+    Acceso --> Usuario : Redirigir al destino previsto o al panel
+    Usuario -> Panel : Abrir resumen
+    Panel -> BD : Consultar datos permitidos por rol y cooperativa
+    Panel --> Usuario : Mostrar panel e indicadores autorizados
+else Cuenta inactiva o credenciales inválidas
+    Acceso --> Usuario : Mensaje de acceso inválido; sin sesión autenticada
+end
+@enduml

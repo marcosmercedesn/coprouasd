@@ -55,39 +55,35 @@ El flujo de datos de nivel 1 separa identidad, operaciones, crédito, score y au
 
 ### 6.1 Afiliación del socio
 
-1. La persona completa la solicitud y aporta documentos.
-2. El sistema valida campos, duplicados y coincidencias de identidad.
-3. Un empleado revisa el expediente y solicita correcciones si procede.
-4. El responsable autorizado aprueba o rechaza con motivo.
-5. Al aprobar, se crea la membresía y se habilitan los productos permitidos.
-6. El sistema registra la decisión y notifica al solicitante.
+1. El administrador registra los datos y la solicitud de afiliación.
+2. El sistema busca la identidad por documento y evita duplicar la membresía local.
+3. La membresía nace pendiente; el administrador aprueba o rechaza con motivo.
+4. El acceso al portal se habilita aparte, mediante una invitación a un socio activo.
 
-![Actividad de afiliación](../diagrams/general/actividad-afiliacion.png)
+El capítulo de casos de uso detalla la afiliación (S06) y la desvinculación (S09).
 
 ### 6.2 Aportes y ahorros
 
 1. El usuario identifica al socio y la cuenta.
-2. Selecciona depósito, retiro o aporte y registra monto y medio.
-3. El sistema valida estado, límites, saldo y permisos.
-4. La operación se confirma y genera movimientos contables simulados.
-5. Se emite un comprobante inmutable; una corrección exige reverso.
+2. Caja registra el depósito o abre la pantalla de retiros de la cuenta.
+3. El sistema valida permisos, estado, importe y saldo, y actualiza el libro de movimientos.
+4. El historial conserva la referencia y permite descargar el comprobante. Una corrección autorizada crea un reverso vinculado.
 
-![Actividad de aportes y ahorros](../diagrams/general/actividad-ahorro.png)
+Véanse retiro (S14) y reverso de ahorros (S15) en el capítulo de casos de uso.
 
 ### 6.3 Préstamos
 
 1. El socio selecciona un producto y simula monto, plazo y cuota.
-2. Presenta solicitud, ingresos, propósito y documentos.
-3. El analista verifica capacidad, historial, score y políticas vigentes.
-4. La autoridad correspondiente aprueba, rechaza o devuelve la solicitud.
-5. Una persona distinta registra el desembolso simulado.
-6. El sistema crea el plan de pagos y procesa cuotas, mora o acuerdos.
+2. Envía membresía, producto, monto, plazo y finalidad. El sistema verifica los documentos exigidos y congela las condiciones.
+3. El oficial registra una evaluación humana; el administrador distinto aprueba, rechaza o devuelve la solicitud.
+4. Un cajero distinto confirma el desembolso. El sistema crea el préstamo y las cuotas.
+5. Caja registra pagos ordinarios o abonos a capital. No hay cargos de mora automáticos.
 
-![Actividad de préstamo](../diagrams/general/actividad-prestamo.png)
+Véanse solicitud y decisión (S18), desembolso (S20) y cobros (S21 a S24).
 
 ### 6.4 Score financiero
 
-Los eventos financieros producen indicadores autorizados. El motor consolida señales de las membresías vinculadas, aplica una versión aprobada y publica puntaje, categoría, confianza y factores. La cooperativa consumidora no ve nombres ni transacciones de otras entidades. El detalle se mantiene en la [especificación técnica del score](especificacion-score-socio.md).
+El motor utiliza indicadores financieros locales o los consolida desde las membresías activas si hay consentimiento. Aplica la versión vigente y conserva puntaje, categoría, confianza y factores. La cooperativa consumidora no ve nombres ni transacciones de otras entidades. Véanse S25 y S26 en el [capítulo del score](score-socio.md).
 
 ## 7. Reglas de negocio generales
 
@@ -100,7 +96,7 @@ Los eventos financieros producen indicadores autorizados. El motor consolida se�
 | RN-005 | Quien solicita o registra un desembolso no puede aprobarlo cuando aplique segregación. |
 | RN-006 | Una cuenta inactiva, bloqueada o cerrada no acepta movimientos ordinarios. |
 | RN-007 | Un retiro no puede exceder el saldo disponible ni comprometer fondos restringidos. |
-| RN-008 | La aprobación congela las condiciones financieras aceptadas del préstamo. |
+| RN-008 | Las condiciones financieras quedan congeladas al enviar la solicitud y se revalidan al aprobar y desembolsar. |
 | RN-009 | El score complementa la decisión y nunca constituye el único motivo adverso. |
 | RN-010 | Toda consulta sensible, cambio, aprobación, exportación y reverso deja auditoría. |
 | RN-011 | Los datos insuficientes producen un estado explícito, no una puntuación artificialmente baja. |
@@ -108,11 +104,11 @@ Los eventos financieros producen indicadores autorizados. El motor consolida se�
 
 ## 8. Estados principales
 
-- **Membresía:** solicitada, en revisión, requiere corrección, aprobada, rechazada, suspendida, retirada.
-- **Cuenta:** pendiente, activa, bloqueada, cerrada.
-- **Solicitud de préstamo:** borrador, presentada, en análisis, requiere información, recomendada, aprobada, rechazada, cancelada, desembolsada.
-- **Préstamo:** vigente, en mora, reestructurado, pagado, castigado.
-- **Transacción:** pendiente, confirmada, conciliada, reversada, rechazada.
+- **Membresía:** pendiente, activa, rechazada, suspendida o desvinculada.
+- **Cuenta de ahorro:** activa o cerrada; la membresía debe estar activa para nuevos movimientos.
+- **Solicitud de préstamo:** en evaluación, pendiente de decisión, requiere información, pendiente de desembolso, rechazada, cancelada o desembolsada.
+- **Préstamo:** activo o pagado. El atraso se identifica por las cuotas impagas vencidas.
+- **Movimiento de ahorro:** depósito, retiro o reverso. El reverso se vincula al original, que permanece en el historial.
 
 ![Estados de solicitud de préstamo](../diagrams/general/estados-solicitud-prestamo.png)
 

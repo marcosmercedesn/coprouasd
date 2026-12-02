@@ -1,0 +1,33 @@
+@startuml
+title S02 · Invitar y activar acceso al portal
+hide footbox
+autonumber
+actor "Administrador de cooperativa" as Admin
+actor "Titular de la cuenta" as Titular
+boundary "Livewire: Users" as Usuarios
+control "PasswordSetupController" as Clave
+control AccountAccess as Acceso
+database "Base de datos" as BD
+Admin -> Usuarios : Invitar personal o vincular socio
+Usuarios -> BD : Validar correo único y, para socio,\nbloquear y comprobar membresía activa sin acceso previo
+alt Invitación válida
+    Usuarios -> BD : Crear cuenta local; auditar user.invited
+    Usuarios -> Acceso : setupLink(usuario)
+    Acceso -> BD : Crear token privado
+    Acceso --> Usuarios : Enlace
+    Usuarios --> Admin : Mostrar enlace
+    Admin -->> Titular : Compartir enlace por un canal privado
+    Titular -> Clave : Abrir enlace y enviar contraseña confirmada
+    Clave -> BD : Bloquear cuenta activa y verificar token
+    alt Token válido
+        Clave -> BD : Guardar clave con hash y consumir token
+        Clave -> Acceso : invalidar sesiones previas
+        Clave -> BD : Auditar user.password_set
+        Clave --> Titular : Redirigir al acceso
+    else Token vencido, consumido o inválido
+        Clave --> Titular : Rechazar y solicitar un nuevo enlace
+    end
+else Invitación inválida
+    Usuarios --> Admin : Mostrar error sin crear acceso
+end
+@enduml

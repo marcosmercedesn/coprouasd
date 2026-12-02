@@ -1,212 +1,108 @@
 # Especificación de casos de uso
 
+Los identificadores **CU-xx** nombran casos del catálogo; **UC-Dxx** identifica figuras de casos de uso y **Sxx** identifica secuencias. Las figuras de este capítulo y del capítulo de score representan la aplicación implementada, salvo los elementos identificados como futuros. El [anexo UML](anexo-diagramas-uml.md) cubre los recorridos complementarios.
+
 ## 1. Catálogo
 
-| ID | Caso de uso | Actor principal | Prioridad |
-|---|---|---|---|
-| CU-01 | Autenticarse | Usuario | Esencial |
-| CU-02 | Solicitar afiliación | Solicitante | Esencial |
-| CU-03 | Revisar y decidir afiliación | Administrador de cooperativa | Esencial |
-| CU-04 | Gestionar cuenta de ahorro | Cajero | Esencial |
-| CU-05 | Registrar depósito o aporte | Cajero | Esencial |
-| CU-06 | Registrar retiro | Cajero | Esencial |
-| CU-07 | Consultar productos propios | Socio | Esencial |
-| CU-08 | Solicitar préstamo | Socio | Esencial |
-| CU-09 | Evaluar solicitud de préstamo | Analista de crédito | Esencial |
-| CU-10 | Decidir solicitud de préstamo | Gerente o aprobador | Esencial |
-| CU-11 | Desembolsar préstamo | Cajero autorizado | Esencial |
-| CU-12 | Registrar pago de préstamo | Cajero | Esencial |
-| CU-13 | Consultar score | Socio o empleado autorizado | Esencial |
-| CU-14 | Reclamar información del score | Socio | Importante |
-| CU-15 | Auditar operación | Auditor | Esencial |
+| ID | Caso de uso | Actor principal |
+|---|---|---|
+| CU-01 | Autenticarse | Usuario |
+| CU-02 | Registrar solicitud de afiliación | Administrador de cooperativa |
+| CU-03 | Revisar y decidir afiliación | Administrador de cooperativa |
+| CU-04 | Abrir cuenta de ahorro | Cajero o administrador |
+| CU-05 | Registrar depósito | Cajero o administrador |
+| CU-06 | Registrar retiro | Cajero o administrador |
+| CU-07 | Consultar productos propios | Socio |
+| CU-08 | Solicitar préstamo | Socio, oficial o administrador |
+| CU-09 | Evaluar solicitud de préstamo | Oficial de crédito |
+| CU-10 | Decidir solicitud de préstamo | Administrador distinto de quien evaluó |
+| CU-11 | Desembolsar préstamo | Cajero distinto de evaluador y aprobador |
+| CU-12 | Registrar pago de cuotas | Cajero o administrador |
+| CU-13 | Consultar score | Socio o personal autorizado |
+| CU-14 | Solicitar corrección del score | Socio |
+| CU-15 | Consultar auditoría | Auditor o administrador |
+| CU-16 | Solicitar desvinculación | Socio |
+| CU-17 | Aprobar o rechazar desvinculación | Administrador de cooperativa |
+| CU-18 | Reversar movimiento de ahorro | Administrador de cooperativa |
+| CU-19 | Aplicar abono a capital | Cajero o administrador |
+| CU-20 | Reversar pago de préstamo | Administrador de cooperativa |
 
-![Casos de uso generales](../diagrams/general/casos-uso-general.png)
+![UC-D01 · Mapa general de ORCODOM](../diagrams/general/casos-uso-general.png)
 
-## 2. CU-02 Solicitar afiliación
+## 2. Afiliación y ficha del socio
 
-| Campo | Descripción |
-|---|---|
-| Objetivo | Presentar un expediente para adquirir una membresía. |
-| Actor principal | Solicitante |
-| Precondiciones | La cooperativa admite solicitudes; el solicitante acepta el aviso de privacidad. |
-| Disparador | El solicitante selecciona «Afiliarme». |
-| Poscondición exitosa | Solicitud presentada, documentos asociados y evento auditado. |
-| Poscondición mínima | Borrador conservado sin crear membresía activa. |
+**CU-02/03.** El administrador registra los datos de identificación y contacto. La aplicación busca la identidad por documento y evita crear dos membresías de la misma persona en una cooperativa. Si el registro es válido, se crea una membresía pendiente con número propio. El administrador decide con motivo en la ficha; solo al aprobar queda activa. La invitación al portal es una acción posterior e independiente.
 
-### Flujo principal
+La ficha permite consultar cuentas y créditos según el rol. El socio puede solicitar correcciones; la decisión no modifica automáticamente sus datos. Si la identidad es compartida, solo la administración de plataforma puede editar los datos personales. Las notas internas no se muestran al socio.
 
-1. El sistema muestra requisitos y datos solicitados por la cooperativa.
-2. El solicitante registra identidad, contacto, ocupación e ingreso.
-3. Adjunta los documentos obligatorios y declara que la información es correcta.
-4. El sistema valida formato, integridad y posibles coincidencias.
-5. El solicitante revisa el resumen y confirma.
-6. El sistema asigna un número, cambia el estado a presentada y notifica recepción.
+![UC-D04 · Afiliación y ficha del socio](../diagrams/use-cases/uc-d04-socios.png)
 
-### Alternativas y excepciones
+![S06 · Registrar y decidir una afiliación](../diagrams/sequences/s06-afiliacion.png)
 
-- **A1 - Borrador:** el solicitante guarda y continúa posteriormente.
-- **A2 - Coincidencia confirmada:** el sistema vincula la solicitud con la persona global existente, sin duplicarla.
-- **E1 - Coincidencia ambigua:** el sistema bloquea la decisión automática y crea una tarea de revisión manual.
-- **E2 - Documento inválido:** se indica el archivo y la causa; no se presenta la solicitud.
-- **E3 - Consentimiento ausente:** no se recopilan ni envían los datos.
+## 3. Desvinculación del socio
 
-### Requisitos relacionados
+**CU-16.** Un socio con membresía activa o suspendida envía el motivo desde su propia ficha. Solo puede haber una solicitud pendiente a la vez.
 
-RF-010, RF-011, RF-012, RF-013, RF-016, RNF-004, RNF-012 y RNF-017.
+**CU-17.** El administrador revisa la bandeja y registra una decisión motivada. El rechazo conserva la membresía. Para aprobar, debe confirmar la revocación y comprobar que no haya saldos de ahorro, préstamos por liquidar ni solicitudes de crédito abiertas. El sistema repite las verificaciones al confirmar y no paga, cancela ni liquida obligaciones automáticamente. La aprobación revoca el acceso solo a la cooperativa de la membresía y deja el historial disponible para los roles autorizados.
 
-## 3. CU-05 Registrar depósito o aporte
+![UC-D05 · Desvinculación del socio](../diagrams/use-cases/uc-d05-desvinculacion.png)
 
-| Campo | Descripción |
-|---|---|
-| Objetivo | Confirmar un ingreso simulado a una cuenta del socio. |
-| Actor principal | Cajero |
-| Precondiciones | Sesión activa, caja habilitada, membresía y cuenta aptas. |
-| Poscondición exitosa | Movimiento confirmado, saldo actualizado, comprobante y auditoría creados. |
-| Poscondición mínima | Ningún saldo cambia si la operación falla. |
+![S09 · Solicitar y resolver la desvinculación](../diagrams/sequences/s09-desvinculacion.png)
 
-### Flujo principal
+## 4. Ahorros y operaciones de Caja
 
-1. El cajero localiza al socio dentro de su cooperativa.
-2. Selecciona cuenta, tipo de operación y medio de pago.
-3. Registra monto y referencia.
-4. El sistema valida permisos, estado y límites.
-5. El sistema presenta un resumen que el cajero confirma.
-6. En una transacción atómica, registra movimiento y saldo.
-7. El sistema genera un comprobante único y actualiza los indicadores del score de forma asíncrona.
+**CU-04/05/06/07.** Caja puede abrir ahorro ordinario para una membresía activa y operar sobre cuentas activas. Al registrar depósito o retiro, la aplicación bloquea la cuenta, comprueba los datos y registra el movimiento y el nuevo saldo juntos. No vuelve a aplicar el débito o crédito por un reenvío del mismo formulario. El retiro no puede exceder el saldo. El socio autorizado puede consultar su historial y descargar el estado de cuenta o el comprobante.
 
-### Alternativas y excepciones
+**CU-18.** El administrador selecciona una operación original e indica el motivo. El sistema escribe un movimiento compensatorio sin editar el original. Bloquea el reverso repetido, de un reverso, de un socio desvinculado o que deje el saldo negativo.
 
-- **A1 - Referencia pendiente:** la operación queda pendiente de conciliación.
-- **E1 - Cuenta bloqueada:** se rechaza sin modificar saldo.
-- **E2 - Operación duplicada:** se presenta la coincidencia y se exige revisión.
-- **E3 - Fallo del score:** la operación financiera permanece confirmada y el recálculo queda pendiente.
+![UC-D07 · Ahorros y Caja](../diagrams/use-cases/uc-d07-ahorros.png)
 
-## 4. CU-08 Solicitar préstamo
+![S14 · Registrar un retiro de ahorros](../diagrams/sequences/s14-retiro.png)
 
-| Campo | Descripción |
-|---|---|
-| Objetivo | Presentar una solicitud bajo un producto vigente. |
-| Actor principal | Socio |
-| Precondiciones | Membresía aprobada, sesión activa y producto disponible. |
-| Poscondición exitosa | Solicitud presentada con condiciones simuladas y expediente de evaluación. |
+![S15 · Reversar un movimiento de ahorro](../diagrams/sequences/s15-reverso-ahorro.png)
 
-### Flujo principal
+## 5. Productos, solicitud y desembolso de crédito
 
-1. El socio consulta productos disponibles.
-2. Selecciona producto, monto y plazo.
-3. El sistema calcula una simulación no contractual.
-4. El socio registra propósito, ingresos, obligaciones y garantías requeridas.
-5. Adjunta documentos y autoriza la consulta interna del score.
-6. El sistema valida datos y reglas de admisión.
-7. El socio confirma y el sistema presenta la solicitud al área de crédito.
+**CU-08.** El socio puede estimar una cuota sin crear una solicitud. Para enviar, suministra membresía, producto, monto, plazo y finalidad. El sistema valida permisos, requisitos del producto y documentos del expediente, y congela las condiciones en la solicitud. Si hay un modelo de score vigente, registra el resultado disponible y una recomendación; la decisión sigue siendo humana.
 
-### Alternativas y excepciones
+**CU-09/10.** El oficial registra la evaluación. A continuación, un administrador distinto aprueba, rechaza o devuelve con motivo. Aprobar revalida las condiciones congeladas, la membresía y los documentos. Una devolución permite reenviar para una nueva evaluación. Si hay una desvinculación pendiente, el administrador puede cancelar la solicitud elegible sin desembolsarla.
 
-- **A1 - Ajustar simulación:** el socio cambia monto o plazo antes de presentar.
-- **E1 - Fuera de límites:** se explican los parámetros incumplidos sin crear una decisión crediticia.
-- **E2 - Expediente vencido:** se solicita actualización de información.
-- **E3 - Score no disponible:** la solicitud puede continuar para evaluación humana con advertencia.
+**CU-11.** Caja confirma el desembolso por separado. El cajero no puede ser el evaluador ni el aprobador. En una transacción se crea el préstamo activo, se genera la cuota de cada mes y se registra el evento. Un segundo desembolso de esa solicitud se bloquea.
 
-## 5. CU-09 Evaluar solicitud de préstamo
+![UC-D08 · Productos y originación de crédito](../diagrams/use-cases/uc-d08-originacion.png)
 
-| Campo | Descripción |
-|---|---|
-| Objetivo | Documentar una recomendación fundamentada. |
-| Actor principal | Analista de crédito |
-| Precondiciones | Solicitud presentada y asignada; actor autorizado. |
-| Poscondición exitosa | Evaluación cerrada y remitida al nivel correspondiente. |
+![S18 · Solicitud, evaluación y decisión](../diagrams/general/secuencia-solicitud-prestamo.png)
 
-### Flujo principal
+![S20 · Desembolsar un préstamo aprobado](../diagrams/sequences/s20-desembolso.png)
 
-1. El analista abre la solicitud asignada.
-2. Revisa identidad, documentos, ingresos, obligaciones y garantías.
-3. El sistema presenta capacidad de pago, historial local y score autorizado.
-4. El analista ejecuta escenarios y registra observaciones.
-5. El sistema verifica que la evaluación tenga todos los criterios requeridos.
-6. El analista recomienda aprobar, rechazar o solicitar información.
-7. El sistema enruta el expediente y conserva la instantánea utilizada.
+## 6. Cobros, abonos y reversos
 
-### Reglas especiales
+**CU-12.** El operador busca un préstamo en Cobros o abre su detalle. El pago de cuotas aplica el importe adeudado por orden de cuota e imputa primero el interés de cada cuota y luego el capital. Se admite un pago parcial. El pago ordinario no reconstruye el calendario.
 
-- El score no decide ni puede ser el único motivo adverso.
-- La información consolidada no identifica otras cooperativas.
-- Las excepciones deben indicar fundamento y aprobador.
+**CU-19.** El abono cubre primero las cuotas vencidas o que vencen hoy. El excedente reduce capital futuro: se puede conservar la cuota y acortar el plazo, o conservar el vencimiento final y reducir la cuota. La liquidación anticipada por esta vía no cobra los intereses futuros.
 
-## 6. CU-10 Decidir solicitud de préstamo
+**CU-20.** Solo el administrador reversa el último pago no reversado con instantánea disponible. Se restauran saldo, estado y cuotas anteriores y se conserva la operación original. No se permite el reverso para una membresía desvinculada.
 
-| Campo | Descripción |
-|---|---|
-| Objetivo | Emitir una decisión autorizada y trazable. |
-| Actor principal | Gerente o aprobador |
-| Precondiciones | Evaluación completa y nivel de aprobación correspondiente. |
-| Poscondición exitosa | Solicitud aprobada, rechazada o devuelta con motivo. |
+![UC-D09 · Cobros y administración de préstamos](../diagrams/use-cases/uc-d09-cobros.png)
 
-### Flujo principal
+![S21 · Registrar pago ordinario de cuotas](../diagrams/sequences/s21-pagar-cuotas.png)
 
-1. El aprobador revisa solicitud, recomendación y evidencias.
-2. El sistema verifica nivel, monto y conflicto de funciones.
-3. El aprobador selecciona una decisión y registra el motivo.
-4. Si aprueba, el sistema congela condiciones y prepara contrato y plan.
-5. El sistema registra la decisión y notifica al socio.
+![S22 · Abonar a capital y recalcular cuotas](../diagrams/sequences/s22-abono-capital.png)
 
-### Excepciones
+![S24 · Reversar último pago elegible](../diagrams/sequences/s24-reverso-pago.png)
 
-- **E1 - Conflicto de funciones:** el sistema bloquea la decisión y reasigna.
-- **E2 - Información material vencida:** se devuelve a análisis.
-- **E3 - Excepción fuera de facultad:** se escala a un nivel superior.
+## 7. Score financiero
 
-El diagrama siguiente refleja la implementación actual de los CU-08 a CU-10, no todos los pasos de la especificación. La aplicación congela las condiciones al enviar la solicitud. El socio consulta la decisión en el detalle y, si se aprueba, el desembolso queda pendiente.
+**CU-13/14.** Un usuario autorizado consulta los resultados y su explicación. Sin consentimiento se muestran resultados locales; con consentimiento se muestran los consolidados calculados desde la autorización. Si el socio revoca, se ocultan los consolidados sin borrar el historial. El socio puede solicitar corrección; si se aprueba y procede el recálculo, se añade un resultado en vez de sobrescribir el anterior.
 
-![Secuencia de solicitud y aprobación](../diagrams/general/secuencia-solicitud-prestamo.png)
+El [capítulo del score](score-socio.md#12-diagramas) incluye UC-D10, S25 y S26. La resolución de correcciones corresponde a S27 en el [anexo UML](anexo-diagramas-uml.md).
 
-## 7. CU-12 Registrar pago de préstamo
+## 8. Reportes y auditoría
 
-| Campo | Descripción |
-|---|---|
-| Objetivo | Aplicar un pago de manera reproducible. |
-| Actor principal | Cajero |
-| Precondiciones | Préstamo desembolsado y medio de pago admitido. |
-| Poscondición exitosa | Pago aplicado, saldos actualizados y comprobante emitido. |
+Los reportes de cartera y Caja son consultas de la cooperativa y permiten exportar la selección completa a CSV. La cartera filtra por fecha de desembolso y presenta el saldo actual. Caja reúne entradas, salidas y reversos registrados; no equivale a un cierre de efectivo físico.
 
-### Flujo principal
+**CU-15.** El auditor o el administrador consulta la bitácora local por acción, usuario o fechas. La vista es de solo lectura y puede enlazar el objeto registrado cuando está disponible.
 
-1. El cajero identifica el préstamo y registra monto, fecha y medio.
-2. El sistema calcula la distribución según el contrato.
-3. El cajero confirma el resumen.
-4. El sistema aplica el pago en una transacción atómica.
-5. Actualiza cuotas, saldo, estado e indicadores.
-6. Emite comprobante y auditoría.
+![UC-D11 · Reportes de cartera y cuadre de Caja](../diagrams/use-cases/uc-d11-reportes.png)
 
-### Alternativas
-
-- Pago insuficiente: se aplica según prioridad contractual y se muestra remanente.
-- Pago anticipado: se calcula el efecto y requiere confirmación explícita.
-- Reverso: una autorización separada crea movimientos compensatorios.
-
-## 8. CU-13 Consultar score
-
-| Campo | Descripción |
-|---|---|
-| Objetivo | Consultar un resultado explicable y vigente. |
-| Actor principal | Socio o empleado autorizado |
-| Precondiciones | Identidad autenticada; relación y permiso válidos. |
-| Poscondición | Consulta registrada con finalidad y resultado. |
-
-### Flujo principal
-
-1. El actor abre la vista de score.
-2. El sistema valida identidad, membresía, rol y finalidad.
-3. Obtiene el último cálculo vigente.
-4. Presenta puntaje o insuficiencia, categoría, confianza, fecha y factores.
-5. Presenta recomendaciones permitidas y mecanismo de reclamación.
-6. Registra la consulta sin exponer datos innecesarios.
-
-### Excepciones
-
-- Sin historial suficiente: se explica qué información falta.
-- Resultado vencido o en reclamación: se muestra advertencia.
-- Empleado sin relación vigente: acceso denegado y auditado.
-
-## 9. Especificaciones suplementarias
-
-Las opciones de baja complejidad se rigen por la [especificación de requisitos](especificacion-requisitos.md): recuperación de contraseña, cierre de sesión, filtros, descarga de comprobantes, notificaciones y consulta de catálogos. Deben mantener autorización por cooperativa, mensajes en español, accesibilidad y auditoría cuando manejen información sensible.
+![S29 · Consultar y exportar el cuadre de Caja](../diagrams/sequences/s29-cuadre-caja.png)

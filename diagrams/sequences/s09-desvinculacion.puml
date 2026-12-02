@@ -1,0 +1,28 @@
+@startuml
+title S09 · Solicitar y resolver la desvinculación del socio
+hide footbox
+autonumber
+actor Socio
+actor "Administrador de cooperativa" as Admin
+control MemberDepartureController as Baja
+control AccountAccess as Acceso
+database "Base de datos" as BD
+Socio -> Baja : Enviar motivo desde su propia membresía
+Baja -> BD : Bloquear membresía y validar estado;\ncomprobar que no haya otra solicitud pendiente
+Baja -> BD : Guardar solicitud pendiente y auditar
+Baja --> Socio : Mostrar solicitud en historial
+Admin -> Baja : Revisar bandeja y enviar decisión motivada
+Baja -> BD : Bloquear membresía y verificar solicitud pendiente
+alt Rechazar
+    Baja -> BD : Registrar rechazo; conservar membresía y acceso
+else Aprobar con confirmación y sin pendientes
+    Baja -> BD : Verificar saldo cero en ahorros, créditos liquidados\ny ninguna solicitud de préstamo abierta
+    Baja -> BD : Marcar membresía desvinculada
+    Baja -> Acceso : Revocar las cuentas de socio de esta cooperativa
+    Acceso -> BD : Desactivar, invalidar sesiones y borrar token de recuperación
+    Baja -> BD : Guardar decisión, responsable, fecha, motivo y auditoría
+else Saldo o crédito pendiente, o falta confirmación
+    Baja --> Admin : Mostrar bloqueo; no ejecutar la baja
+end
+note over Admin, BD : La aprobación no liquida cuentas ni borra registros.\nEl acceso a otras cooperativas se conserva.
+@enduml

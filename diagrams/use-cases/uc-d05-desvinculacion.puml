@@ -1,0 +1,27 @@
+@startuml
+title UC-D05 · Desvinculación del socio
+left to right direction
+skinparam shadowing false
+actor Socio
+actor "Administrador de cooperativa" as Admin
+actor Auditor
+rectangle ORCODOM {
+  usecase "CU-16 · Solicitar desvinculación" as Solicitar
+  usecase "Consultar estado e historial" as Historial
+  usecase "Revisar bandeja de solicitudes" as Bandeja
+  usecase "CU-17 · Aprobar desvinculación" as Aprobar
+  usecase "CU-17 · Rechazar solicitud" as Rechazar
+  usecase "Verificar que no queden\nahorros ni créditos por resolver" as Verificar
+  usecase "Revocar acceso en la cooperativa" as Revocar
+}
+Socio -- Solicitar
+Socio -- Historial
+Admin -- Historial
+Admin -- Bandeja
+Admin -- Aprobar
+Admin -- Rechazar
+Auditor -- Bandeja
+Auditor -- Historial
+Aprobar ..> Verificar : <<include>>
+Aprobar ..> Revocar : <<include>>
+@enduml

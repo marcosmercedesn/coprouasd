@@ -1,0 +1,25 @@
+@startuml
+title S01 · Alta de cooperativa y administrador inicial
+hide footbox
+autonumber
+actor "Administrador de plataforma" as Plataforma
+boundary "Livewire: Cooperatives" as Pantalla
+control AccountAccess as Acceso
+control AuditService as Auditoria
+database "Base de datos" as BD
+Plataforma -> Pantalla : Registrar cooperativa y correo del administrador
+Pantalla -> Pantalla : Verificar rol de plataforma y validar datos
+alt Datos válidos y correo disponible
+    group Transacción
+        Pantalla -> BD : Crear cooperativa activa y administrador local activo\ncon contraseña aleatoria
+        Pantalla -> Auditoria : cooperative.created y user.invited
+        Auditoria -> BD : Guardar eventos
+        Pantalla -> Acceso : setupLink(administrador)
+        Acceso -> BD : Crear token de configuración
+        Acceso --> Pantalla : Enlace privado
+    end
+    Pantalla --> Plataforma : Mostrar enlace para compartir solo con su titular
+else Datos inválidos o correo en uso
+    Pantalla --> Plataforma : Mostrar errores; sin alta
+end
+@enduml

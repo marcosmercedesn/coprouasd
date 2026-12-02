@@ -1,0 +1,23 @@
+@startuml
+title S10 · Cargar documento en un expediente
+hide footbox
+autonumber
+actor "Usuario autorizado" as Usuario
+boundary "Livewire: Documents" as Docs
+participant "Almacenamiento privado" as Disco
+database "Base de datos" as BD
+Usuario -> Docs : Seleccionar membresía, tipo, archivo y solicitud opcional
+Docs -> BD : Verificar permiso sobre la membresía y vínculo de la solicitud
+Docs -> Docs : Validar PDF o imagen permitida y tamaño de hasta 5 MB
+alt Expediente y archivo válidos
+    Docs -> Disco : Guardar archivo bajo la cooperativa
+    alt Almacenamiento confirmado
+        Docs -> BD : Registrar metadatos y auditar document.uploaded
+        Docs --> Usuario : Mostrar documento en el expediente
+    else El archivo no se almacenó
+        Docs --> Usuario : Mostrar error; no insertar metadatos
+    end
+else Datos inválidos o acceso denegado
+    Docs --> Usuario : Rechazar la carga
+end
+@enduml

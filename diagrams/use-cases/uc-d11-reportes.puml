@@ -1,0 +1,25 @@
+@startuml
+title UC-D11 · Reportes de cartera y cuadre de Caja
+left to right direction
+skinparam shadowing false
+actor "Administrador de cooperativa" as Admin
+actor Auditor
+rectangle ORCODOM {
+  usecase "Consultar cartera por filtros" as Cartera
+  usecase "Exportar cartera en CSV" as CsvCartera
+  usecase "Consultar cuadre de Caja" as Caja
+  usecase "Exportar cuadre en CSV" as CsvCaja
+  usecase "Registrar auditoría de exportación" as Audit
+}
+Admin -- Cartera
+Admin -- CsvCartera
+Admin -- Caja
+Admin -- CsvCaja
+Auditor -- Cartera
+Auditor -- CsvCartera
+Auditor -- Caja
+Auditor -- CsvCaja
+CsvCartera ..> Audit : <<include>>
+CsvCaja ..> Audit : <<include>>
+note right of Caja : Movimientos registrados;\nno es un cierre de efectivo físico.
+@enduml

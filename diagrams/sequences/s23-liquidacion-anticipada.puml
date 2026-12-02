@@ -1,0 +1,27 @@
+@startuml
+title S23 · Liquidar anticipadamente un préstamo
+hide footbox
+autonumber
+actor "Cajero o administrador" as Caja
+control "Detalle / Cobros" as Pantalla
+control LoanService as Servicio
+control LoanAmortization as Amortizacion
+database "Base de datos" as BD
+Caja -> Pantalla : Consultar opción de abono y monto para liquidar
+Pantalla -> Servicio : prepaymentQuote(préstamo)
+Servicio -> BD : Consultar cuotas pendientes
+alt Préstamo activo con capital futuro
+    Servicio --> Pantalla : Cuotas exigibles más capital futuro
+    Pantalla --> Caja : Mostrar monto para liquidar por abono a capital
+    Caja -> Pantalla : Confirmar importe de liquidación en modo abono
+    Pantalla -> Servicio : pay(préstamo, importe, modalidad de abono, clave)
+    Servicio -> BD : Bloquear préstamo y calcular importe vigente
+    Servicio -> Servicio : Aplicar cuotas exigibles y extinguir capital futuro,\nsin cobrar intereses futuros
+    Servicio -> Amortizacion : Reajustar calendario con saldo cero
+    Amortizacion -> BD : Retirar o ajustar el calendario futuro
+    Servicio -> BD : Marcar pagado y guardar pago con instantánea y auditoría
+    Pantalla --> Caja : Confirmar liquidación con referencia
+else No aplica el abono anticipado
+    Servicio --> Pantalla : Sin cotización de abono
+end
+@enduml

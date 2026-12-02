@@ -1,123 +1,220 @@
 @startuml modelo-er
-title ORCODOM - Modelo entidad-relación del núcleo
+title ORCODOM · Modelo entidad–relación físico
 hide circle
-skinparam linetype ortho
+hide methods
 skinparam shadowing false
+skinparam linetype ortho
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam nodesep 18
+skinparam ranksep 26
+skinparam packageStyle rectangle
 
-entity cooperativas {
-	* id : uuid <<PK>>
-	--
-	nombre : varchar
-	estado : varchar
-}
-entity personas_globales {
-	* id : uuid <<PK>>
-	--
-	documento_hash : varchar
-	estado_verificacion : varchar
-}
-entity membresias {
-	* id : uuid <<PK>>
-	* cooperativa_id : uuid <<FK>>
-	* persona_global_id : uuid <<FK>>
-	--
-	numero : varchar
-	estado : varchar
-}
-entity productos {
-	* id : uuid <<PK>>
-	* cooperativa_id : uuid <<FK>>
-	--
-	tipo : varchar
-	version : int
-	vigente_desde : date
-}
-entity cuentas_ahorro {
-	* id : uuid <<PK>>
-	* membresia_id : uuid <<FK>>
-	* producto_id : uuid <<FK>>
-	--
-	numero : varchar
-	estado : varchar
-}
-entity movimientos {
-	* id : uuid <<PK>>
-	* cuenta_id : uuid <<FK>>
-	--
-	tipo : varchar
-	monto : decimal
-	estado : varchar
-	reversa_id : uuid <<FK>>
-}
-entity solicitudes_prestamo {
-	* id : uuid <<PK>>
-	* membresia_id : uuid <<FK>>
-	* producto_id : uuid <<FK>>
-	--
-	monto : decimal
-	plazo : int
-	estado : varchar
-}
-entity evaluaciones_credito {
-	* id : uuid <<PK>>
-	* solicitud_id : uuid <<FK>>
-	--
-	capacidad_pago : decimal
-	recomendacion : varchar
-}
-entity prestamos {
-	* id : uuid <<PK>>
-	* solicitud_id : uuid <<FK>>
-	--
-	capital : decimal
-	tasa : decimal
-	estado : varchar
-}
-entity cuotas {
-	* id : uuid <<PK>>
-	* prestamo_id : uuid <<FK>>
-	--
-	numero : int
-	vencimiento : date
-	saldo : decimal
-}
-entity pagos {
-	* id : uuid <<PK>>
-	* prestamo_id : uuid <<FK>>
-	--
-	monto : decimal
-	fecha_efectiva : date
-}
-entity calculos_score {
-	* id : uuid <<PK>>
-	* persona_global_id : uuid <<FK>>
-	--
-	puntaje : int
-	confianza : varchar
-	version_modelo : varchar
-}
-entity eventos_auditoria {
-	* id : uuid <<PK>>
-	* cooperativa_id : uuid <<FK>>
-	--
-	actor_id : uuid
-	accion : varchar
-	objeto : varchar
-	fecha : timestamp
+package "Identidad y membresía" #E9F3F0 {
+  entity cooperatives {
+    * id : bigint <<PK>>
+    --
+    name
+    slug <<UQ>>
+  }
+  entity people {
+    * id : bigint <<PK>>
+    --
+    document_number <<UQ>>
+    score_sharing_authorized_at
+  }
+  entity users {
+    * id : bigint <<PK>>
+    --
+    cooperative_id <<FK?>>
+    person_id <<FK?>>
+    email <<UQ>>
+    role
+    active
+  }
+  entity memberships {
+    * id : bigint <<PK>>
+    --
+    cooperative_id <<FK>>
+    person_id <<FK>>
+    member_number
+    status
+  }
+  entity membership_departures {
+    * id : bigint <<PK>>
+    --
+    membership_id <<FK>>
+    cooperative_id <<FK>>
+    user_id <<FK>>
+    resolved_by <<FK?>>
+    status
+  }
+  entity member_correction_requests {
+    * id : bigint <<PK>>
+    --
+    membership_id <<FK>>
+    cooperative_id <<FK>>
+    user_id <<FK>>
+    resolved_by <<FK?>>
+    kind, status
+  }
+  entity membership_notes {
+    * id : bigint <<PK>>
+    --
+    membership_id <<FK>>
+    cooperative_id <<FK>>
+    user_id <<FK?>>
+  }
 }
 
-cooperativas ||--o{ membresias
-personas_globales ||--o{ membresias
-cooperativas ||--o{ productos
-membresias ||--o{ cuentas_ahorro
-productos ||--o{ cuentas_ahorro
-cuentas_ahorro ||--o{ movimientos
-membresias ||--o{ solicitudes_prestamo
-productos ||--o{ solicitudes_prestamo
-solicitudes_prestamo ||--o| evaluaciones_credito
-solicitudes_prestamo ||--o| prestamos
-prestamos ||--|{ cuotas
-prestamos ||--o{ pagos
-personas_globales ||--o{ calculos_score
-cooperativas ||--o{ eventos_auditoria
+package "Ahorros" #F5F1E5 {
+  entity savings_accounts {
+    * id : bigint <<PK>>
+    --
+    membership_id <<FK>>
+    cooperative_id <<FK>>
+    account_number
+    balance : numeric(14,2)
+  }
+  entity savings_transactions {
+    * id : bigint <<PK>>
+    --
+    savings_account_id <<FK>>
+    cooperative_id <<FK>>
+    user_id <<FK>>
+    reversal_of_id <<FK?>>
+    reference : uuid <<UQ>>
+    submission_key : uuid
+    type, amount
+  }
+}
+
+package "Crédito y cobros" #EAF0F8 {
+  entity loan_products {
+    * id : bigint <<PK>>
+    --
+    cooperative_id <<FK>>
+    annual_rate : numeric(7,4)
+    version
+  }
+  entity loan_applications {
+    * id : bigint <<PK>>
+    --
+    membership_id <<FK>>
+    loan_product_id <<FK>>
+    cooperative_id <<FK>>
+    score_calculation_id <<FK?>>
+    assessed_by <<FK?>>
+    decided_by <<FK?>>
+    disbursed_by <<FK?>>
+    status
+    assessment
+    product_terms : json
+  }
+  entity loans {
+    * id : bigint <<PK>>
+    --
+    loan_application_id <<FK, UQ>>
+    cooperative_id <<FK>>
+    loan_number
+    outstanding_balance : numeric(14,2)
+  }
+  entity installments {
+    * id : bigint <<PK>>
+    --
+    loan_id <<FK>>
+    cooperative_id <<FK>>
+    number
+    due_date
+    principal_due, interest_due
+  }
+  entity payments {
+    * id : bigint <<PK>>
+    --
+    loan_id <<FK>>
+    cooperative_id <<FK>>
+    user_id <<FK>>
+    reference : uuid <<UQ>>
+    submission_key : uuid
+    before_payment : json
+  }
+  entity loan_payment_reversals {
+    * id : bigint <<PK>>
+    --
+    payment_id <<FK, UQ>>
+    cooperative_id <<FK>>
+    user_id <<FK>>
+    reference : uuid <<UQ>>
+  }
+}
+
+package "Score y evidencia" #F0EDF6 {
+  entity score_versions {
+    * id : bigint <<PK>>
+    --
+    version <<UQ>>
+    weights : json
+  }
+  entity score_calculations {
+    * id : bigint <<PK>>
+    --
+    score_version_id <<FK>>
+    person_id <<FK>>
+    cooperative_id <<FK?>>
+    score
+    consolidated
+  }
+  entity documents {
+    * id : bigint <<PK>>
+    --
+    membership_id <<FK?>>
+    loan_application_id <<FK?>>
+    cooperative_id <<FK>>
+    uploaded_by <<FK>>
+    path
+  }
+  entity audit_events {
+    * id : bigint <<PK>>
+    --
+    cooperative_id <<FK?>>
+    user_id <<FK?>>
+    auditable_type, auditable_id
+    action
+  }
+}
+
+cooperatives ||--o{ memberships
+people ||--o{ memberships
+cooperatives |o--o{ users
+people |o--o{ users
+memberships ||--o{ membership_departures
+memberships ||--o{ member_correction_requests
+memberships ||--o{ membership_notes
+
+memberships ||--o{ savings_accounts
+savings_accounts ||--o{ savings_transactions
+savings_transactions |o--o{ savings_transactions
+
+memberships ||--o{ loan_applications
+loan_products ||--o{ loan_applications
+loan_applications ||--o| loans
+loans ||--o{ installments
+loans ||--o{ payments
+payments ||--o| loan_payment_reversals
+
+people ||--o{ score_calculations
+score_versions ||--o{ score_calculations
+score_calculations |o--o{ loan_applications
+memberships |o--o{ documents
+loan_applications |o--o{ documents
+cooperatives |o--o{ audit_events
+users |o--o{ audit_events
+
+legend bottom
+  PK: clave primaria · FK: clave foránea obligatoria · FK?: admite NULL · UQ: única por sí sola.
+  Las FK son bigint y referencian id. Las líneas muestran las relaciones principales.
+  Cuando no se dibuja la línea, cooperative_id apunta a cooperatives.
+  user_id, uploaded_by, assessed_by, decided_by, disbursed_by y resolved_by apuntan a users.
+  El diccionario recoge todas las columnas, unicidades compuestas e índices.
+endlegend
 @enduml

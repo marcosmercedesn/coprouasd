@@ -1,0 +1,32 @@
+@startuml
+title S04 · Recuperar el acceso mediante enlace privado
+hide footbox
+autonumber
+actor "Administrador local" as Admin
+actor Titular
+boundary "Livewire: Users" as Usuarios
+control PasswordSetupController as Clave
+control AccountAccess as Acceso
+database "Base de datos" as BD
+Admin -> Usuarios : Solicitar enlace de recuperación
+Usuarios -> BD : Buscar y bloquear cuenta activa de su cooperativa;\nno permite emitir enlace para sí mismo
+alt Cuenta elegible
+    Usuarios -> BD : Registrar user.password_setup_issued
+    Usuarios -> Acceso : setupLink(usuario)
+    Acceso -> BD : Crear token de recuperación
+    Acceso --> Usuarios : Enlace privado
+    Usuarios --> Admin : Mostrar enlace
+    Admin -->> Titular : Compartir enlace
+    Titular -> Clave : Enviar nueva contraseña
+    Clave -> BD : Validar token y cuenta activa
+    alt Vigente y sin usar
+        Clave -> BD : Actualizar clave, borrar token y auditar
+        Clave -> Acceso : Invalidar sesiones y token de recuerdo
+        Clave --> Titular : Ir a inicio de sesión
+    else Enlace inválido
+        Clave --> Titular : Mostrar error; la clave no cambia
+    end
+else Cuenta no elegible
+    Usuarios --> Admin : Recurso no disponible
+end
+@enduml

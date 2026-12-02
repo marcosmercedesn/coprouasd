@@ -14,6 +14,10 @@
   }
 }
 
+@page physical-er {
+  size: A3 landscape;
+}
+
 html {
   color: #172321;
   font-family: "Avenir Next", "Helvetica Neue", sans-serif;
@@ -48,6 +52,12 @@ body {
 #title-block-header .author,
 #title-block-header .date {
   margin: 0.35em 0;
+}
+#TOC {
+  break-after: page;
+}
+#TOC li {
+  break-inside: avoid;
 }
 h1,
 h2,
@@ -122,6 +132,23 @@ img {
   max-height: 20cm;
   margin: 1em auto;
   object-fit: contain;
+}
+figure:has(> img[src^="../diagrams/"]) {
+  margin: 1.2em 0;
+  break-inside: avoid;
+}
+figure:has(> img[src^="../diagrams/"]) figcaption {
+  color: #52615c;
+  font-size: 9pt;
+  text-align: center;
+}
+figure.physical-er {
+  page: physical-er;
+  break-before: page;
+  break-after: page;
+}
+figure.physical-er img {
+  max-height: 24cm;
 }
 figure.evidence {
   margin: 1.2em 0;

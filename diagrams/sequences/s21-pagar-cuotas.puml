@@ -1,0 +1,24 @@
+@startuml
+title S21 · Registrar pago ordinario de cuotas
+hide footbox
+autonumber
+actor "Cajero o administrador" as Caja
+control LoanPaymentController as Cobros
+control LoanService as Servicio
+database "Base de datos" as BD
+Caja -> Cobros : Buscar préstamo; filtrar por vencimiento si corresponde
+Cobros -> BD : Consultar cartera activa local y cuotas impagas
+Cobros --> Caja : Mostrar resultados y saldos
+Caja -> Cobros : Confirmar importe y clave de envío
+Cobros -> Servicio : pay(préstamo, importe, Pago de cuotas, clave)
+Servicio -> BD : Bloquear préstamo y cuotas impagas; verificar reenvío
+alt Pago nuevo y préstamo con cuotas pendientes
+    Servicio -> Servicio : Limitar al monto adeudado;\naplicar por cuota, primero intereses y luego capital
+    Servicio -> BD : Guardar cuotas parciales o pagadas, saldo y pago\ncon instantánea anterior; auditar
+    Servicio --> Cobros : Pago registrado y referencia
+    Cobros --> Caja : Mostrar confirmación
+else Pago repetido o sin cuotas pendientes
+    Servicio --> Cobros : Devolver el pago existente o notificar rechazo
+end
+note right of Servicio : El pago ordinario no reconstruye el calendario.
+@enduml

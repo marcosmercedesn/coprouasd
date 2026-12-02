@@ -1,0 +1,26 @@
+@startuml
+title S06 · Registrar y decidir una afiliación
+hide footbox
+autonumber
+actor "Administrador de cooperativa" as Admin
+boundary "Livewire: Members" as Registro
+control MemberController as Ficha
+database "Base de datos" as BD
+Admin -> Registro : Enviar documento y datos de la persona
+Registro -> BD : Buscar o crear identidad por documento y bloquearla
+alt Ya existe una membresía en esa cooperativa
+    Registro --> Admin : Mostrar error; no duplicar membresía
+else No existe membresía local
+    Registro -> BD : Crear membresía pendiente con número;\nauditar membership.submitted
+    Registro --> Admin : Afiliación registrada; abrir ficha para decidir
+    Admin -> Ficha : Enviar aprobación o rechazo con motivo
+    Ficha -> BD : Bloquear membresía y comprobar estado pendiente
+    alt La transición sigue disponible
+        Ficha -> BD : Guardar estado y motivo; fijar ingreso si se aprueba;\nauditar membership.status_changed
+        Ficha --> Admin : Mostrar ficha actualizada
+    else Otro cambio ya resolvió la afiliación
+        Ficha --> Admin : Mostrar error; conservar el estado actual
+    end
+end
+note over Admin, Ficha : El acceso al portal se habilita aparte; no nace al aprobar.
+@enduml

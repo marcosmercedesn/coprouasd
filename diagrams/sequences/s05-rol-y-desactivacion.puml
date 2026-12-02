@@ -1,0 +1,23 @@
+@startuml
+title S05 · Cambiar rol o desactivar una cuenta
+hide footbox
+autonumber
+actor "Administrador de cooperativa" as Admin
+boundary "Livewire: Users" as Usuarios
+control AccountAccess as Acceso
+database "Base de datos" as BD
+Admin -> Usuarios : Cambiar rol o desactivar cuenta
+Usuarios -> BD : Bloquear cuenta de la cooperativa distinta de la propia
+alt Cambiar rol a personal y el rol cambia
+    Usuarios -> BD : Actualizar rol local y eliminar token de recuperación
+    Usuarios -> Acceso : invalidateSessions(usuario)
+    Usuarios -> BD : Auditar user.role_changed
+else Desactivar cuenta activa
+    Usuarios -> Acceso : revoke(usuario)
+    Acceso -> BD : Marcar inactivo y borrar token de recuperación
+    Acceso -> Acceso : invalidateSessions(usuario)
+    Usuarios -> BD : Auditar user.status_changed
+end
+note right of Acceso : Rota el token de recuerdo y elimina\nsesiones si el almacenamiento es de base de datos.
+Usuarios --> Admin : Mostrar datos actualizados
+@enduml

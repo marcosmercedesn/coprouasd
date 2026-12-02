@@ -1,0 +1,20 @@
+@startuml
+title S11 · Descargar un documento protegido
+hide footbox
+autonumber
+actor "Usuario autenticado" as Usuario
+control DocumentController as Docs
+participant "Almacenamiento privado" as Disco
+database "Base de datos" as BD
+Usuario -> Docs : Solicitar descarga por identificador
+Docs -> BD : Resolver documento en el contexto de la cooperativa
+Docs -> Docs : Verificar rol y acceso a la membresía
+alt Documento visible y autorizado
+    Docs -> BD : Auditar descarga
+    Docs -> Disco : Abrir archivo privado para descarga
+    Disco --> Docs : Flujo del archivo
+    Docs --> Usuario : Entregar el archivo por HTTP
+else Documento ajeno o sin permiso
+    Docs --> Usuario : 404 sin entregar ni revelar el archivo
+end
+@enduml

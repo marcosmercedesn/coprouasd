@@ -1,0 +1,19 @@
+@startuml
+title S29 · Consultar y exportar cuadre de Caja
+hide footbox
+autonumber
+actor "Administrador o auditor" as Usuario
+control CashReportController as Caja
+database "Base de datos" as BD
+Usuario -> Caja : Consultar Caja por fechas y usuario opcional
+Caja -> Caja : Validar filtros y usar hoy si no hay fechas
+Caja -> BD : Reunir depósitos, retiros, pagos, desembolsos y reversos\nde la cooperativa con sus signos
+Caja -> BD : Calcular entradas, salidas y neto;\nconsultar página de movimientos
+Caja --> Usuario : Mostrar totales y detalle del registro
+opt Exportar
+    Usuario -> Caja : Descargar CSV con los mismos filtros
+    Caja -> BD : Auditar report.cash_exported y obtener movimientos filtrados
+    Caja --> Usuario : Entregar CSV completo
+end
+note over Usuario, Caja : No declara ni concilia el efectivo físico.
+@enduml

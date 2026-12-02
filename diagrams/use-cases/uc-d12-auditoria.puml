@@ -1,0 +1,18 @@
+@startuml
+title UC-D12 · Auditoría y trazabilidad
+skinparam shadowing false
+actor Auditor
+actor "Administrador de cooperativa" as Admin
+rectangle ORCODOM {
+  usecase "CU-15 · Consultar bitácora" as Consultar
+  usecase "Filtrar por acción, usuario o fechas" as Filtrar
+  usecase "Consultar evidencia del evento" as Detalle
+}
+Auditor -- Consultar
+Auditor -- Filtrar
+Admin -- Consultar
+Admin -- Filtrar
+Filtrar ..> Consultar : <<extend>>
+Consultar ..> Detalle : <<include>>
+note bottom of Detalle : Acción, fecha, actor y referencia cuando aplica.\nBitácora de solo lectura.
+@enduml

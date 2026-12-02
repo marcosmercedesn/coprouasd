@@ -1,24 +1,25 @@
 @startuml estados-solicitud-prestamo
-title ORCODOM - Estados de una solicitud de préstamo
+title ORCODOM · Estados implementados de la solicitud de préstamo
 skinparam shadowing false
 
-[*] --> Borrador
-Borrador --> Presentada : presentar [datos válidos]
-Borrador --> Cancelada : cancelar
-Presentada --> EnAnalisis : asignar analista
-EnAnalisis --> RequiereInformacion : solicitar evidencia
-RequiereInformacion --> EnAnalisis : completar expediente
-RequiereInformacion --> Cancelada : vencer plazo / desistir
-EnAnalisis --> Recomendada : cerrar evaluación
-Recomendada --> Aprobada : aprobar [facultad y segregación]
-Recomendada --> Rechazada : rechazar [motivo]
-Recomendada --> EnAnalisis : devolver
-Aprobada --> Desembolsada : confirmar desembolso
-Aprobada --> Cancelada : vencer oferta / desistir
-Rechazada --> [*]
-Cancelada --> [*]
-Desembolsada --> [*]
+state "En evaluación\n(submitted)" as Enviada
+state "Pendiente de decisión\n(assessed)" as Evaluada
+state "Requiere información\n(returned)" as Devuelta
+state "Pendiente de desembolso\n(approved)" as Aprobada
+state "Rechazada\n(rejected)" as Rechazada
+state "Desembolsada\n(disbursed)" as Desembolsada
+state "Cancelada\n(cancelled)" as Cancelada
 
-state EnAnalisis as "En análisis"
-state RequiereInformacion as "Requiere información"
+[*] --> Enviada : enviar y congelar condiciones
+Enviada --> Evaluada : oficial registra evaluación
+Evaluada --> Aprobada : administrador distinto aprueba
+Evaluada --> Rechazada : administrador rechaza
+Evaluada --> Devuelta : administrador devuelve
+Devuelta --> Enviada : reenviar con validaciones
+Aprobada --> Desembolsada : caja confirma desembolso
+Enviada --> Cancelada
+Evaluada --> Cancelada
+Devuelta --> Cancelada
+Aprobada --> Cancelada
+note right of Cancelada : Cancelación por el administrador:\nbaja pendiente y sin préstamo originado.
 @enduml

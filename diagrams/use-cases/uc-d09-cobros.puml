@@ -1,0 +1,27 @@
+@startuml
+title UC-D09 · Cobros y administración de préstamos
+left to right direction
+skinparam shadowing false
+actor Cajero
+actor "Administrador de cooperativa" as Admin
+actor "Usuario autorizado\na ver el préstamo" as Lector
+rectangle ORCODOM {
+  usecase "Buscar préstamos y cuotas vencidas" as Buscar
+  usecase "CU-12 · Registrar pago de cuotas" as Pago
+  usecase "CU-19 · Aplicar abono a capital" as Capital
+  usecase "Liquidar saldo anticipadamente" as Liquidar
+  usecase "Consultar cuotas, historial\ny comprobantes PDF" as Consultar
+  usecase "CU-20 · Reversar último pago elegible" as Reverso
+}
+Cajero -- Buscar
+Cajero -- Pago
+Cajero -- Capital
+Cajero -- Liquidar
+Admin -- Buscar
+Admin -- Pago
+Admin -- Capital
+Admin -- Liquidar
+Admin -- Reverso
+Lector -- Consultar
+note right of Capital : Puede reducir cuota o acortar plazo.
+@enduml

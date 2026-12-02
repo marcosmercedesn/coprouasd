@@ -1,0 +1,22 @@
+@startuml
+title S28 · Consultar y exportar reporte de cartera
+hide footbox
+autonumber
+actor "Administrador o auditor" as Usuario
+control ReportController as Reporte
+database "Base de datos" as BD
+Usuario -> Reporte : Enviar filtros de socio/préstamo, estado y desembolso
+Reporte -> Reporte : Validar filtros y rango de fechas
+alt Filtros válidos
+    Reporte -> BD : Consultar cartera local y calcular totales de toda la selección
+    Reporte -> BD : Obtener página de préstamos filtrados
+    Reporte --> Usuario : Mostrar totales y préstamos con saldo actual
+    opt Exportar CSV
+        Usuario -> Reporte : Solicitar exportación con los mismos filtros
+        Reporte -> BD : Auditar report.exported y leer toda la selección ordenada
+        Reporte --> Usuario : Descargar CSV, no solo la página visible
+    end
+else Filtros inválidos
+    Reporte --> Usuario : Mostrar error de filtro; sin exportación
+end
+@enduml

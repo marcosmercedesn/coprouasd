@@ -50,7 +50,7 @@ Controles requeridos:
 - Operaciones atómicas e idempotentes.
 - Importes con tipos decimales, nunca punto flotante binario.
 - Fecha efectiva separada de fecha de registro.
-- Condiciones contractuales congeladas al aprobar.
+- Condiciones del producto congeladas al enviar la solicitud y revalidadas al aprobar y desembolsar.
 - Cierres y conciliaciones que no reescriben evidencia histórica.
 
 ## 6. Modelo conceptual
@@ -74,17 +74,22 @@ Controles requeridos:
 | Documento | Evidencia versionada asociada a un expediente u operación. |
 | EventoAuditoria | Registro del actor, acción, objeto, fecha y resultado. |
 
-## 7. Modelo entidad-relación
+## 7. Modelo entidad–relación físico
 
-![Modelo entidad-relación](../diagrams/general/modelo-er.png)
+El modelo muestra las 19 tablas de negocio del esquema `public` de PostgreSQL 17. Las claves y cardinalidades salen de las restricciones de la base, no de las reglas de las pantallas. Para facilitar la lectura, se dibujan las relaciones principales y se identifican con `FK` o `FK?` las referencias restantes. El [diccionario de datos](diccionario-de-datos.md) recoge todas las columnas, restricciones e índices, incluidas las ocho tablas técnicas de Laravel que se omiten del diagrama.
+
+<figure class="physical-er">
+  <img src="../diagrams/general/modelo-er.svg" alt="Diagrama entidad–relación físico de ORCODOM: identidad y membresía, ahorros, crédito y cobros, score y evidencia." />
+  <figcaption>Modelo entidad–relación físico de ORCODOM. Las cardinalidades indican lo que permite PostgreSQL.</figcaption>
+</figure>
 
 ### Restricciones relevantes
 
-- Una persona no tendrá dos membresías simultáneas equivalentes en la misma cooperativa.
-- Los números de membresía, cuenta, préstamo y comprobante serán únicos dentro de la cooperativa.
-- Cada solicitud aprobada originará como máximo un préstamo.
-- Cada reverso señalará la operación original y no podrá aplicarse dos veces.
-- Un cálculo de score guardará versión, corte y resumen de entradas suficientes para reproducibilidad.
+- Una persona puede tener membresías en distintas cooperativas, pero la pareja `(cooperative_id, person_id)` es única. Los números de socio, cuenta y préstamo también son únicos dentro de cada cooperativa.
+- Una solicitud puede no tener préstamo; `loans.loan_application_id` es obligatorio y único. La evaluación se guarda en `loan_applications`, no en una tabla aparte.
+- `loan_payment_reversals.payment_id` es obligatorio y único. En ahorros, `reversal_of_id` es una FK nullable a la misma tabla: el servicio, no una UQ en PostgreSQL, impide el segundo reverso.
+- Las referencias UUID de comprobantes son únicas dentro de su tabla. La auditoría usa un par tipo–identificador sin una FK hacia el objeto auditado.
+- La desvinculación registra la solicitud y su resolución en `membership_departures`; no elimina la membresía.
 
 ## 8. Servicios externos
 

@@ -1,0 +1,29 @@
+@startuml
+title S25 · Calcular score local o consolidado
+hide footbox
+autonumber
+actor "Socio, administrador u oficial" as Usuario
+boundary "Livewire: Scores" as Pantalla
+control ScoreService as Motor
+database "Base de datos" as BD
+Usuario -> Pantalla : Solicitar recálculo para membresía activa autorizada
+Pantalla -> BD : Comprobar versión activa y vigente
+alt Hay una versión vigente
+    Pantalla -> Motor : calculate(persona)
+    Motor -> BD : Bloquear persona; leer versión vigente y consentimiento
+    alt Consentimiento vigente
+        Motor -> BD : Agregar indicadores de las membresías activas de la persona
+    else Sin consentimiento
+        Motor -> BD : Usar indicadores de la membresía local
+    end
+    alt Historial insuficiente
+        Motor -> BD : Guardar resultado sin puntaje, con confianza e instantánea
+    else Hay datos suficientes
+        Motor -> BD : Guardar puntaje ponderado, categoría, confianza,\nfactores, versión e instantánea
+    end
+    Motor -> BD : Auditar score.calculated
+    Pantalla --> Usuario : Mostrar resultados del alcance autorizado
+else No hay modelo vigente
+    Pantalla --> Usuario : Mostrar error; no calcular
+end
+@enduml

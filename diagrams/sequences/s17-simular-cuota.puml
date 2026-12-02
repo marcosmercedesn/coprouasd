@@ -1,0 +1,24 @@
+@startuml
+title S17 · Simular cuota y total estimados
+hide footbox
+autonumber
+actor "Socio o personal autorizado" as Usuario
+boundary "Livewire: Loans" as Pantalla
+control CreditWorkflow as Flujo
+control LoanService as Servicio
+database "Base de datos" as BD
+Usuario -> Pantalla : Seleccionar producto, monto y plazo; simular cuota
+Pantalla -> Pantalla : Validar rol y datos de entrada
+Pantalla -> BD : Cargar producto activo
+Pantalla -> Flujo : simulate(producto, monto, plazo)
+alt Cumple límites del producto
+    Flujo -> Servicio : monthlyPayment(capital, tasa mensual, plazo)
+    Servicio --> Flujo : Cuota
+    Flujo --> Pantalla : Cuota mensual estimada
+    Pantalla --> Usuario : Mostrar cuota y total estimado
+else Monto o plazo fuera del rango
+    Flujo --> Pantalla : Error de validación
+    Pantalla --> Usuario : Mostrar límite incumplido
+end
+note over Pantalla, BD : La simulación no guarda una solicitud ni congela condiciones.
+@enduml

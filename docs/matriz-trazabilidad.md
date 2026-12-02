@@ -6,13 +6,15 @@ Relacionar las necesidades con requisitos, casos de uso, modelos y pruebas. La m
 
 | Objetivo/capacidad | Requisitos | Caso de uso | Diagrama o diseño | Pruebas |
 |---|---|---|---|---|
-| CAP-01 Identidad y membresía | RF-010 a RF-016 | CU-02, CU-03 | modelos `Person` y `Membership`; Livewire | CP-001 a CP-004; `ApplicationTest` |
-| CAP-02 Aportes y ahorros | RF-020 a RF-026 | CU-04 a CU-07 | `SavingsService`; movimientos y reversos | CP-005 a CP-008; prueba de inmutabilidad |
-| CAP-03 Préstamos | RF-030 a RF-041 | CU-08 a CU-12 | `LoanService`; cuotas y pagos | CP-009 a CP-015; prueba vertical de crédito |
-| CAP-04 Score | RF-050 a RF-057 | CU-13, CU-14 | `ScoreService`, versiones e instantáneas | CP-015 a CP-018; prueba de explicabilidad |
-| CAP-05 Acceso multiempresa | RF-001 a RF-005; RNF-001 a RNF-004 | CU-01, CU-15 | middleware de roles y `BelongsToCooperative` | prueba negativa de acceso cruzado |
-| CAP-06 Trazabilidad | RF-060 a RF-065; RNF-005, RNF-006 | CU-15 | `AuditService`, PDF y CSV | CP-008, CP-019; pruebas de PDF |
-| CAP-07 Experiencia de usuario | RF-070 a RF-073; RNF-011 a RNF-013; RNF-019 a RNF-022 | CU-01 a CU-15 | dashboards, sistema visual y temas | CP-020; Playwright escritorio/móvil |
+| CAP-01 Identidad y membresía | RF-010 a RF-016 | CU-02, CU-03, CU-16, CU-17 | UC-D02, UC-D04, UC-D05; S01, S06–S09 | CP-001 a CP-004; pruebas de baja con y sin obligaciones |
+| CAP-02 Aportes y ahorros | RF-020 a RF-026 | CU-04 a CU-07, CU-18 | UC-D07; S12–S15 | CP-005 a CP-008; retiro idempotente y reverso |
+| CAP-03 Préstamos | RF-030 a RF-041 | CU-08 a CU-12, CU-19, CU-20 | UC-D08, UC-D09; S16–S24 | CP-009 a CP-015; segregación, abono y reverso de pago |
+| CAP-04 Score | RF-050 a RF-057 | CU-13, CU-14 | UC-D10; S25–S27 | CP-015 a CP-018; explicabilidad, consentimiento y corrección |
+| CAP-05 Acceso multiempresa | RF-001 a RF-005; RNF-001 a RNF-004 | CU-01, CU-15 | UC-D01, UC-D03, UC-D06; S02–S05, S10–S11 | Pruebas de enlaces de un uso, roles y acceso cruzado |
+| CAP-06 Trazabilidad | RF-060 a RF-065; RNF-005, RNF-006 | CU-15 | UC-D11, UC-D12; S28–S30 | CP-008, CP-019; pruebas de PDF, cartera y cuadre |
+| CAP-07 Experiencia de usuario | RF-070 a RF-073; RNF-011 a RNF-013; RNF-019 a RNF-022 | CU-01 a CU-20 | UC-D01; S03 para el panel por rol | CP-020; Playwright escritorio/móvil |
+
+El [inventario UML](../diagrams/README.md) enlaza las fuentes de cada figura y señala si aparece en el cuerpo o en el anexo. Las figuras documentan la parte implementada; un requisito de diseño más amplio no se considera completo solo por aparecer en la matriz.
 
 ## 2. Reglas críticas
 

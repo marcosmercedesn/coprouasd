@@ -1,0 +1,23 @@
+@startuml
+title S19 · Cancelar solicitud de préstamo por desvinculación
+hide footbox
+autonumber
+actor "Administrador de cooperativa" as Admin
+control CreditApplicationController as Detalle
+control CreditWorkflow as Flujo
+database "Base de datos" as BD
+Admin -> Detalle : Abrir solicitud de préstamo
+Detalle -> Flujo : actions(usuario, solicitud)
+Flujo -> BD : Verificar solicitud abierta, sin préstamo y con baja pendiente
+alt Cancelación permitida
+    Detalle --> Admin : Mostrar Cancelar por desvinculación
+    Admin -> Detalle : Confirmar cancelación con motivo
+    Detalle -> Flujo : transition(cancel, motivo)
+    Flujo -> BD : Bloquear membresía y solicitud; volver a validar
+    Flujo -> BD : Guardar estado Cancelada, responsable y fecha;\nauditar loan.cancelled
+    Detalle --> Admin : Redirigir al detalle actualizado
+else Ya desembolsada, estado no elegible o no hay baja pendiente
+    Detalle --> Admin : No ofrecer acción; rechazar envíos no permitidos
+end
+note right of Flujo : Cancelar el crédito no aprueba la baja;\nla solicitud de desvinculación se resuelve aparte.
+@enduml

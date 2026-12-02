@@ -1,0 +1,28 @@
+@startuml
+title S22 · Abonar a capital y recalcular el calendario
+hide footbox
+autonumber
+actor "Cajero o administrador" as Caja
+control "LoanPayment\nController" as Cobros
+control LoanService as Servicio
+control LoanAmortization as Amortizacion
+database "Base de datos" as BD
+Caja -> Cobros : Confirmar importe y modalidad de abono
+Cobros -> Servicio : pay(préstamo, importe, modalidad, clave)
+Servicio -> BD : Bloquear préstamo y cuotas impagas;\nleer datos para instantánea
+Servicio -> Servicio : Separar cuotas vencidas o de hoy\ndel capital futuro
+alt No hay capital futuro o el importe no supera lo ya exigible
+    Servicio --> Cobros : Rechazar sin cambios y explicar por qué
+else Importe apto para abono
+    Servicio -> Servicio : Cubrir cuotas exigibles; aplicar excedente al capital
+    Servicio -> Amortizacion : rebuild(cuotas futuras, saldo,\ntasa mensual, modo)
+    alt Acortar plazo
+        Amortizacion -> BD : Conservar cuota regular;\najustar o retirar cuotas finales
+    else Reducir cuota
+        Amortizacion -> BD : Conservar vencimiento final;\nrecalcular cuotas futuras
+    end
+    Servicio -> BD : Actualizar saldo y registrar pago,\ninstantánea y auditoría
+    Servicio --> Cobros : Pago con capital extra aplicado
+    Cobros --> Caja : Mostrar referencia y calendario actualizado
+end
+@enduml

@@ -15,7 +15,10 @@ done
 
 mkdir -p "$BUILD_DIR" "$DIST_DIR"
 
-plantuml -charset UTF-8 -tpng "$ROOT"/diagrams/general/*.puml "$ROOT"/diagrams/score/*.puml
+plantuml -charset UTF-8 -failfast2 -tpng \
+  "$ROOT"/diagrams/general/*.puml "$ROOT"/diagrams/score/*.puml \
+  "$ROOT"/diagrams/use-cases/*.puml "$ROOT"/diagrams/sequences/*.puml
+plantuml -charset UTF-8 -failfast2 -tsvg "$ROOT/diagrams/general/modelo-er.puml"
 
 documents=(
   "$ROOT/docs/documento-maestro.md"
@@ -30,6 +33,7 @@ documents=(
   "$ROOT/docs/especificacion-requisitos.md"
   "$ROOT/docs/especificacion-casos-uso.md"
   "$ROOT/docs/arquitectura-y-datos.md"
+  "$ROOT/docs/diccionario-de-datos.md"
   "$ROOT/docs/prototipo-interfaz.md"
   "$ROOT/docs/score-socio.md"
   "$ROOT/docs/especificacion-score-socio.md"
@@ -38,19 +42,30 @@ documents=(
   "$ROOT/docs/matriz-trazabilidad.md"
   "$ROOT/docs/glosario.md"
   "$ROOT/docs/referencia-idecoop-y-marco-regulatorio.md"
+  "$ROOT/docs/anexo-diagramas-uml.md"
 )
 
 : > "$MASTER"
 for document in "${documents[@]}"; do
-  cat "$document" >> "$MASTER"
+  chapter="${document##*/}"
+  if [[ "$chapter" = "documento-maestro.md" ]]; then
+    cat "$document" >> "$MASTER"
+  else
+    awk -v id="${chapter%.md}" '
+      !found && /^# / { $0 = $0 " {#" id "}"; found = 1 }
+      { print }
+      END { if (!found) exit 1 }
+    ' "$document" >> "$MASTER"
+  fi
   printf '\n\n' >> "$MASTER"
 done
 
 pandoc "$MASTER" \
-  --from=gfm+yaml_metadata_block \
+  --from=gfm+yaml_metadata_block+implicit_figures+attributes \
   --standalone \
   --toc \
-  --toc-depth=3 \
+  --toc-depth=1 \
+  --lua-filter="$ROOT/scripts/report-links.lua" \
   --resource-path="$ROOT:$ROOT/docs:$BUILD_DIR" \
   --css="$ROOT/docs/pdf.css" \
   --pdf-engine=weasyprint \

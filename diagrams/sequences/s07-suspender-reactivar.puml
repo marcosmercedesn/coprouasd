@@ -1,0 +1,17 @@
+@startuml
+title S07 · Suspender o reactivar una membresía
+hide footbox
+autonumber
+actor "Administrador de cooperativa" as Admin
+control MemberController as Ficha
+database "Base de datos" as BD
+Admin -> Ficha : Enviar nuevo estado y motivo
+Ficha -> BD : Bloquear membresía de la cooperativa
+alt Activa → suspendida o suspendida → activa
+    Ficha -> BD : Guardar estado y motivo;\nauditar origen, destino y razón
+    Ficha --> Admin : Mostrar ficha actualizada
+else Estado incompatible o intento de baja directa
+    Ficha --> Admin : Rechazar transición; sin cambios
+end
+note over Admin, Ficha : Suspender la membresía no equivale a revocar\nla cuenta ni a aprobar la desvinculación.
+@enduml

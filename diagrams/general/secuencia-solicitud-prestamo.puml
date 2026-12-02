@@ -1,88 +1,58 @@
 @startuml secuencia-solicitud-prestamo
-title ORCODOM - Secuencia de solicitud y aprobación de préstamo
+title S18 · Solicitud, evaluación y decisión de un préstamo
 skinparam shadowing false
 hide footbox
 autonumber
-
 actor Socio
-actor "Oficial de crédito" as Oficial
-actor "Administrador\ncooperativo" as Admin
-boundary "Livewire: Loans" as Form
+actor Oficial
+actor Administrador as Admin
+boundary "Livewire:\nLoans" as Form
 control "CreditApplication\nController" as Detalle
-control "CreditWorkflow" as Flujo
-control "ScoreService" as Score
+control CreditWorkflow as Flujo
+control ScoreService as Score
 database "Base de datos" as BD
 
-group 1. Solicitud
-    Socio -> Form : Abre /prestamos y selecciona producto
-    note over Socio, Form
-        El oficial o el administrador también pueden registrar solicitudes.
-        La simulación de cuota es opcional; no crea una solicitud.
-    end note
-    Socio -> Form : Envía membresía, producto, monto, plazo y finalidad
-    Form -> Form : Verifica rol y valida campos
-    Form -> Flujo : submit(usuario, datos)
-    Flujo -> BD : Consulta membresía activa, producto activo\ny documentos de la membresía
-    Flujo -> Flujo : Verifica acceso, límites de monto y plazo,\ny documentos exigidos
-    note right of Flujo : Si falla la admisión, el formulario muestra\nlos errores y no se crea la solicitud.
-    Flujo -> BD : Comprueba si hay una versión de score activa y vigente
-    opt Hay una versión vigente
+group Solicitud
+    Socio -> Form : Enviar membresía, producto,\nmonto, plazo y finalidad
+    Form -> Flujo : submit(usuario, datos validados)
+    Flujo -> Flujo : Validar membresía activa, producto,\nlímites y documentos exigidos
+    note right of Flujo : Si falla, no se crea la solicitud.
+    opt Hay un modelo de score vigente
         Flujo -> Score : calculate(persona)
         Score --> Flujo : Resultado del cálculo
     end
-    Flujo -> BD : Crea solicitud «submitted» con condiciones congeladas,\nscore si está disponible y recomendación; audita loan.submitted
-    Flujo --> Form : Solicitud registrada
-    Form --> Socio : Redirige al detalle («En evaluación»)
+    Flujo -> BD : Crear «submitted»: condiciones congeladas,\nscore si está disponible, recomendación y auditoría
+    Form --> Socio : Redirigir al detalle: «En evaluación»
 end
 
-note over Oficial, Flujo
-    GET /prestamos/solicitudes/{id} muestra el expediente; POST registra la acción.
-    Cada transición bloquea la solicitud y verifica acceso, rol y estado.
-end note
-
-loop Repetir evaluación y decisión solo si se reenvía
-    group 2. Evaluación humana
-        Oficial -> Detalle : Abre expediente desde la bandeja
-        Detalle -> BD : Carga solicitud y documentos
-        Detalle --> Oficial : Muestra score registrado (si existe), recomendación y expediente
-        Oficial -> Detalle : Envía evaluación escrita (assess)
+loop Repetir solo si el socio reenvía
+    group Evaluación humana
+        Oficial -> Detalle : Abrir expediente y enviar evaluación escrita
         Detalle -> Flujo : transition(assess, evaluación)
-        Flujo -> BD : Guarda evaluación, oficial y fecha;\n«assessed» y auditoría loan.assessed
-        Detalle --> Oficial : Redirige al detalle («Pendiente de decisión»)
+        Flujo -> BD : Guardar «assessed», autor, fecha y auditoría
+        Detalle --> Oficial : «Pendiente de decisión»
     end
-
-    group 3. Decisión humana
-        Admin -> Detalle : Abre la solicitud evaluada desde la bandeja
-        Detalle -> BD : Carga solicitud, evaluación y documentos
-        Detalle --> Admin : Muestra expediente y acciones permitidas
-        Admin -> Detalle : Envía aprobar, rechazar o devolver con motivo
+    group Decisión humana
+        Admin -> Detalle : Abrir expediente evaluado y decidir con motivo
         Detalle -> Flujo : transition(acción, motivo)
-        Flujo -> Flujo : Comprueba que el administrador\nno sea quien evaluó
-        alt Aprobar (approve)
-            Flujo -> Flujo : Revalida membresía activa, monto y plazo contra\ncondiciones congeladas, y documentos requeridos
-            note right of Flujo : Si falla la revalidación, el detalle\nmuestra errores y sigue «assessed».
-            Flujo -> BD : Guarda decisión «approved», motivo, autor y fecha;\naudita loan.approved
-        else Rechazar (reject)
-            Flujo -> BD : Guarda decisión «rejected» y audita loan.rejected
-        else Devolver para información (return)
-            Flujo -> BD : Guarda decisión «returned» y audita loan.returned
+        Flujo -> Flujo : Verificar permiso, estado y que\nel aprobador no sea el evaluador
+        alt Aprobar
+            Flujo -> Flujo : Revalidar membresía, condiciones y documentos
+            note right of Flujo : Si falla, conserva «assessed».
+            Flujo -> BD : Guardar «approved» y auditar
+        else Rechazar
+            Flujo -> BD : Guardar «rejected» y auditar
+        else Devolver para completar información
+            Flujo -> BD : Guardar «returned» y auditar
         end
-        Detalle --> Admin : Redirige al detalle actualizado
+        Detalle --> Admin : Mostrar estado actualizado
     end
-
-    Socio -> Detalle : Consulta su solicitud
-    Detalle --> Socio : Muestra el estado y el motivo
-    opt Solicitud devuelta y socio decide reenviar
-        Socio -> Detalle : Reenvía para evaluación (resubmit)
+    Socio -> Detalle : Consultar estado y motivo en su solicitud
+    opt Devuelta y el socio elige reenviar
+        Socio -> Detalle : Reenviar
         Detalle -> Flujo : transition(resubmit)
-        Flujo -> Flujo : Revalida membresía, condiciones y documentos
-        Flujo -> BD : Restablece «submitted», limpia evaluación y decisión;\naudita loan.submitted
-        Detalle --> Socio : Redirige al detalle («En evaluación»)
+        Flujo -> BD : Si revalida, volver a «submitted», limpiar\nevaluación y decisión, y auditar
     end
 end
-
-note over Admin, Flujo
-    Una solicitud aprobada queda «Pendiente de desembolso».
-    Caja desembolsa por separado; aprobar no crea el préstamo.
-end note
+note over Detalle, BD : Desembolsar es posterior (S20).\nAprobar no crea el préstamo. Para cancelar por baja, véase S19.
 @enduml

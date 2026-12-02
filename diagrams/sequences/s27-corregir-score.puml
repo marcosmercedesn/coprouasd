@@ -1,0 +1,25 @@
+@startuml
+title S27 · Resolver solicitud de corrección del score
+hide footbox
+autonumber
+actor Socio
+actor "Administrador de cooperativa" as Admin
+control MemberCorrectionController as Correccion
+control ScoreService as Motor
+database "Base de datos" as BD
+Socio -> Correccion : Enviar descripción de la corrección del score
+Correccion -> BD : Verificar membresía y que no exista otra corrección pendiente\n del mismo tipo; guardar y auditar
+Admin -> Correccion : Registrar decisión y motivo
+Correccion -> BD : Bloquear solicitud; comprobar que siga pendiente
+Correccion -> BD : Guardar resolución, responsable y fecha
+alt Aprobación, membresía activa y versión vigente
+    Correccion -> Motor : calculate(persona)
+    Motor -> BD : Guardar cálculo nuevo sin sobrescribir el anterior
+    Motor --> Correccion : Identificador del nuevo cálculo
+else Rechazo o recálculo no aplicable
+    Correccion -> Correccion : Conservar los cálculos anteriores
+end
+Correccion -> BD : Auditar decisión y referenciar cálculo cuando exista
+Correccion --> Admin : Mostrar resolución
+note over Socio, Correccion : Los datos de origen se corrigen por separado.
+@enduml

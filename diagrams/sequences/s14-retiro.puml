@@ -1,0 +1,31 @@
+@startuml
+title S14 · Registrar retiro de ahorros en Caja
+hide footbox
+autonumber
+actor "Cajero o administrador" as Caja
+control SavingsAccountController as Retiros
+control SavingsService as Servicio
+control PdfController as Pdf
+database "Base de datos" as BD
+Caja -> Retiros : Abrir Gestionar retiros de la cuenta
+Retiros --> Caja : Mostrar saldo, formulario e historial
+Caja -> Retiros : Confirmar monto, concepto opcional y clave de envío
+Retiros -> Servicio : post(cuenta, withdrawal, monto, clave)
+Servicio -> BD : Bloquear membresía y cuenta; buscar clave de envío
+alt Retiro nuevo con cuenta activa y saldo suficiente
+    Servicio -> BD : Descontar saldo, guardar movimiento con referencia\ny auditar savings.withdrawal
+    Servicio --> Retiros : Retiro registrado
+    Retiros --> Caja : Redirigir al historial de retiros
+    opt Descargar comprobante
+        Caja -> Pdf : Solicitar comprobante del retiro
+        Pdf -> BD : Verificar cuenta y auditar exportación
+        Pdf --> Caja : Comprobante PDF
+    end
+else Reenvío del mismo formulario
+    Servicio --> Retiros : Devolver movimiento anterior, sin otro débito
+    Retiros --> Caja : Informar que el retiro ya se registró
+else Saldo insuficiente, cuenta o membresía inactiva
+    Servicio --> Retiros : Error de validación; no modificar saldo
+    Retiros --> Caja : Mostrar el motivo del rechazo
+end
+@enduml

@@ -1,0 +1,35 @@
+@startuml
+title UC-D04 · Afiliación y ficha del socio
+left to right direction
+skinparam shadowing false
+actor "Administrador de cooperativa" as Admin
+actor "Administrador de plataforma" as Plataforma
+actor Socio
+actor "Oficial de crédito" as Oficial
+actor Auditor
+rectangle ORCODOM {
+  usecase "CU-02 · Registrar afiliación" as Registrar
+  usecase "CU-03 · Aprobar o rechazar afiliación" as Decidir
+  usecase "Suspender o reactivar membresía" as Estado
+  usecase "Consultar ficha propia" as Consultar
+  usecase "Solicitar corrección de datos personales" as Solicitar
+  usecase "Editar datos personales" as Editar
+  usecase "Resolver solicitud de corrección" as Resolver
+  usecase "Agregar nota interna" as Agregar
+  usecase "Consultar notas internas" as Notas
+}
+Admin -- Registrar
+Admin -- Decidir
+Admin -- Estado
+Admin -- Editar
+Admin -- Resolver
+Admin -- Agregar
+Admin -- Notas
+Socio -- Consultar
+Socio -- Solicitar
+Plataforma -- Editar
+Oficial -- Agregar
+Oficial -- Notas
+Auditor -- Notas
+note right of Editar : Si la ficha es compartida, solo\nla administración de plataforma la edita.
+@enduml

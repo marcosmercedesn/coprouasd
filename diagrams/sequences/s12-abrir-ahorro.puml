@@ -1,0 +1,18 @@
+@startuml
+title S12 · Abrir una cuenta de ahorro ordinario
+hide footbox
+autonumber
+actor "Cajero o administrador" as Caja
+boundary "Livewire: Savings" as Ahorros
+database "Base de datos" as BD
+Caja -> Ahorros : Seleccionar socio y confirmar apertura
+Ahorros -> Ahorros : Verificar rol y validar membresía
+Ahorros -> BD : Bloquear y buscar membresía activa local
+alt Membresía activa y visible
+    Ahorros -> BD : Obtener cuenta existente o crear ahorro ordinario en DOP\ncon saldo inicial cero
+    Ahorros -> BD : Auditar savings.opened
+    Ahorros --> Caja : Mostrar cuenta disponible y seleccionarla
+else Membresía inactiva o no visible
+    Ahorros --> Caja : Mostrar error; no abrir cuenta
+end
+@enduml

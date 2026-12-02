@@ -1,0 +1,25 @@
+@startuml
+title S26 · Autorizar o revocar la consolidación del score
+hide footbox
+autonumber
+actor Socio
+boundary "Livewire: Scores" as Pantalla
+control ScoreService as Motor
+database "Base de datos" as BD
+Socio -> Pantalla : Cambiar el consentimiento
+Pantalla -> BD : Comprobar membresía propia activa y bloquear persona
+alt Autoriza
+    Pantalla -> BD : Guardar fecha de autorización si cambia el consentimiento
+else Revoca
+    Pantalla -> BD : Quitar fecha de autorización si estaba vigente
+end
+opt Cambió el consentimiento
+    Pantalla -> BD : Auditar score.consent_changed
+end
+Pantalla --> Socio : Mostrar alcance; ofrecer recálculo tras autorizar
+Socio -> Pantalla : Consultar resultados
+Pantalla -> Motor : visibleResults(membresía)
+Motor -> BD : Seleccionar resultados consolidados desde la autorización\no resultados locales si no está autorizada
+Motor --> Pantalla : Resultados visibles; no borrar historial
+Pantalla --> Socio : Mostrar alcance vigente
+@enduml

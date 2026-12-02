@@ -1,0 +1,29 @@
+@startuml
+title S08 · Solicitar y resolver una corrección de datos personales
+hide footbox
+autonumber
+actor Socio
+actor "Administrador de cooperativa" as Admin
+actor "Editor autorizado" as Editor
+control MemberCorrectionController as Correccion
+control MemberController as Ficha
+database "Base de datos" as BD
+Socio -> Correccion : Solicitar corrección de datos propios
+Correccion -> BD : Bloquear membresía y buscar corrección pendiente del tipo
+alt Existe una solicitud pendiente del mismo tipo
+    Correccion --> Socio : Mostrar error; no duplicar
+else Nueva solicitud
+    Correccion -> BD : Guardar solicitud pendiente y auditar
+    Correccion --> Socio : Mostrar en historial
+    opt Procede una edición de datos
+        Editor -> Ficha : Guardar cambios por separado
+        Ficha -> BD : Verificar permiso sobre la identidad y persistir
+        Ficha --> Editor : Ficha actualizada
+    end
+    Admin -> Correccion : Registrar aprobación o rechazo con motivo
+    Correccion -> BD : Bloquear solicitud; guardar estado, responsable y fecha
+    Correccion -> BD : Auditar resolución
+    Correccion --> Admin : Mostrar decisión
+end
+note right of Ficha : Si la identidad es compartida, solo\nplataforma edita los datos personales.
+@enduml

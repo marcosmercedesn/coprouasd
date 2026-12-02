@@ -1,0 +1,22 @@
+@startuml
+title S30 · Rastrear una operación en la bitácora
+hide footbox
+autonumber
+actor "Operador autorizado" as Operador
+actor "Administrador o auditor" as Auditor
+control "Módulo de la operación" as Modulo
+control AuditService as Servicio
+boundary "Livewire: AuditLog" as Bitacora
+database "Base de datos" as BD
+Operador -> Modulo : Confirmar operación (por ejemplo, un reverso)
+Modulo -> Servicio : record(acción, objeto, metadatos, finalidad)
+Servicio -> BD : Guardar cooperativa, actor, objeto, acción y evidencia
+Auditor -> Bitacora : Aplicar filtros por acción, usuario o fechas
+alt Filtros válidos
+    Bitacora -> BD : Consultar eventos paginados de la cooperativa
+    Bitacora --> Auditor : Mostrar evento y enlace o referencia al objeto si existe
+else Filtros inválidos
+    Bitacora --> Auditor : Señalar filtros inválidos; no mostrar resultados
+end
+note over Auditor, Bitacora : La consulta no modifica el historial.
+@enduml

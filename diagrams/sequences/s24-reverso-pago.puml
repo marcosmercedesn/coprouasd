@@ -1,0 +1,22 @@
+@startuml
+title S24 · Reversar último pago elegible del préstamo
+hide footbox
+autonumber
+actor "Administrador de cooperativa" as Admin
+control LoanPaymentController as Cobros
+control LoanService as Servicio
+database "Base de datos" as BD
+Admin -> Cobros : Solicitar reverso con motivo
+Cobros -> Cobros : Verificar que el pago pertenezca al préstamo
+Cobros -> Servicio : reversePayment(préstamo, pago, motivo)
+Servicio -> BD : Bloquear membresía y préstamo;\nconsultar último pago sin reverso
+alt Es el último elegible, con instantánea y socio no desvinculado
+    Servicio -> BD : Restaurar cuotas, saldo y estado desde la instantánea
+    Servicio -> BD : Crear reverso con referencia y auditar loan.payment_reversed
+    Servicio --> Cobros : Reverso registrado
+    Cobros --> Admin : Mostrar pago original y evidencia del reverso
+else Pago anterior, ya reversado, sin instantánea o socio desvinculado
+    Servicio --> Cobros : Rechazar sin alterar préstamo ni cuotas
+    Cobros --> Admin : Mostrar motivo de bloqueo
+end
+@enduml

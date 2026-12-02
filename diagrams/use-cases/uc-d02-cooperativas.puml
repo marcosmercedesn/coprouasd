@@ -1,0 +1,23 @@
+@startuml
+title UC-D02 · Administración de cooperativas
+left to right direction
+skinparam shadowing false
+actor "Administrador de plataforma" as Plataforma
+actor "Administrador de cooperativa" as Local
+rectangle ORCODOM {
+  usecase "Registrar cooperativa" as Crear
+  usecase "Emitir acceso inicial\nal administrador local" as Emitir
+  usecase "Configurar contraseña\nmediante enlace privado" as Clave
+  usecase "Consultar cooperativas y recuentos" as Consultar
+  usecase "Editar ficha personal compartida" as Ficha
+}
+Plataforma -- Crear
+Plataforma -- Consultar
+Plataforma -- Ficha
+Crear ..> Emitir : <<include>>
+Local -- Clave
+note right of Ficha
+  Se actualiza la identidad global,
+  no las credenciales de las cuentas.
+end note
+@enduml

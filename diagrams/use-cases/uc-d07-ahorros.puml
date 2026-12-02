@@ -1,0 +1,32 @@
+@startuml
+title UC-D07 · Ahorros y Caja
+left to right direction
+skinparam shadowing false
+actor Cajero
+actor "Administrador de cooperativa" as Admin
+actor Socio
+actor Auditor
+rectangle ORCODOM {
+  usecase "CU-04 · Abrir cuenta de ahorro" as Abrir
+  usecase "CU-05 · Registrar depósito" as Depositar
+  usecase "CU-06 · Registrar retiro en Caja" as Retirar
+  usecase "CU-07 · Consultar saldo e historial" as Consultar
+  usecase "Descargar estado o comprobante PDF" as Pdf
+  usecase "CU-18 · Reversar movimiento" as Reversar
+}
+Cajero -- Abrir
+Cajero -- Depositar
+Cajero -- Retirar
+Cajero -- Consultar
+Cajero -- Pdf
+Admin -- Abrir
+Admin -- Depositar
+Admin -- Retirar
+Admin -- Consultar
+Admin -- Pdf
+Admin -- Reversar
+Socio -- Consultar
+Socio -- Pdf
+Auditor -- Consultar
+Auditor -- Pdf
+@enduml

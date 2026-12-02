@@ -539,31 +539,9 @@ Esta apreciación no demuestra novedad jurídica ni garantiza una patente. Antes
 
 Hasta completar la evaluación, no se utilizarán públicamente expresiones como **algoritmo patentado**, **único en el mercado** o equivalentes.
 
-## 26. Diagramas por elaborar
+## 26. Diagramas de referencia
 
-Para mantener una carga apropiada para un proyecto universitario, el módulo tendrá solamente tres diagramas propios:
-
-| Diagrama | Contenido centralizado | Archivo propuesto |
-|---|---|---|
-| Casos de uso del score | Actores, límite del módulo, consulta, asesoría, cálculo, reclamación y consulta externa futura. Sustituye un diagrama de contexto independiente. | `diagrams/score/casos-uso-score.puml` |
-| Actividad del ciclo del score | Recolección, validación, cálculo, publicación, consulta, reclamación y recálculo. Incorpora los estados principales sin crear diagramas separados de secuencia y estados. | `diagrams/score/actividad-ciclo-score.puml` |
-| Clases conceptuales del score | Socio global, membresías, indicadores, versiones, cálculos, factores, consentimientos y reclamaciones. Cumple la función del modelo de datos preliminar. | `diagrams/score/clases-score.puml` |
-
-Cada archivo fuente `.puml` tendrá una imagen PNG correspondiente para su inclusión en documentos Markdown y PDF.
-
-### 26.1 Diagramas generados
-
-- [Casos de uso: fuente PlantUML](../diagrams/score/casos-uso-score.puml)
-- [Actividad del ciclo: fuente PlantUML](../diagrams/score/actividad-ciclo-score.puml)
-- [Clases conceptuales: fuente PlantUML](../diagrams/score/clases-score.puml)
-
-![Casos de uso del score financiero](../diagrams/score/casos-uso-score.png)
-
-![Actividad del ciclo del score financiero](../diagrams/score/actividad-ciclo-score.png)
-
-![Clases conceptuales del score financiero](../diagrams/score/clases-score.png)
-
-Los componentes, el despliegue, la seguridad y las integraciones por API se representarán posteriormente en los diagramas generales de ORCODOM. No se crearán versiones exclusivas para el score salvo que el profesor las solicite o que una decisión técnica no pueda explicarse en los tres diagramas anteriores.
+El [capítulo de score](score-socio.md#12-diagramas) contiene UC-D10 (casos de uso), S25 (cálculo), S26 (consentimiento) y el modelo conceptual. La corrección y el recálculo se detallan en S27, en el [anexo UML](anexo-diagramas-uml.md). Las secuencias reflejan el código; las integraciones externas y los certificados de la propuesta no son servicios operativos.
 
 ## 27. Decisiones confirmadas
 

@@ -1,0 +1,21 @@
+@startuml
+title S15 · Reversar un movimiento de ahorro
+hide footbox
+autonumber
+actor "Administrador de cooperativa" as Admin
+control SavingsAccountController as Detalle
+control SavingsService as Servicio
+database "Base de datos" as BD
+Admin -> Detalle : Elegir movimiento original y enviar motivo
+Detalle -> Detalle : Verificar relación cuenta-movimiento y validar motivo
+Detalle -> Servicio : reverse(movimiento, motivo)
+Servicio -> BD : Bloquear membresía y cuenta; comprobar reversos
+alt Original no reversado, membresía no desvinculada y saldo no negativo
+    Servicio -> BD : Compensar el importe en el saldo y registrar el reverso\nvinculado al original; auditar savings.reversed
+    Servicio --> Detalle : Referencia del reverso
+    Detalle --> Admin : Mostrar original y reverso en el historial
+else Reverso repetido, saldo inválido o socio desvinculado
+    Servicio --> Detalle : Rechazar sin cambios
+    Detalle --> Admin : Mostrar motivo del bloqueo
+end
+@enduml

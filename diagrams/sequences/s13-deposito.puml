@@ -1,0 +1,27 @@
+@startuml
+title S13 · Registrar depósito de ahorro
+hide footbox
+autonumber
+actor "Cajero o administrador" as Caja
+boundary "Livewire: Savings" as Pantalla
+control SavingsService as Servicio
+control PdfController as Pdf
+database "Base de datos" as BD
+Caja -> Pantalla : Confirmar cuenta, monto y concepto
+Pantalla -> Servicio : post(cuenta, deposit, monto, clave de envío)
+Servicio -> BD : Bloquear membresía y cuenta; buscar operación repetida
+alt Cuenta activa, operación nueva y saldo final permitido
+    Servicio -> BD : Incrementar saldo, crear movimiento con referencia\ny auditar savings.deposit en la misma transacción
+    Servicio --> Pantalla : Movimiento registrado
+    Pantalla --> Caja : Redirigir al detalle
+    opt Descargar comprobante
+        Caja -> Pdf : Solicitar comprobante del movimiento
+        Pdf -> BD : Autorizar y auditar exportación
+        Pdf --> Caja : Comprobante PDF
+    end
+else Reenvío de la misma operación
+    Servicio --> Pantalla : Devolver movimiento existente, sin volver a acreditar
+else Cuenta inactiva o límite superado
+    Servicio --> Pantalla : Informar error, sin cambiar el saldo
+end
+@enduml

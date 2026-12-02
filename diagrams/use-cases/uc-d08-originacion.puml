@@ -1,0 +1,30 @@
+@startuml
+title UC-D08 · Productos y originación de crédito
+left to right direction
+skinparam shadowing false
+actor Socio
+actor "Oficial de crédito" as Oficial
+actor "Administrador de cooperativa" as Admin
+actor Cajero
+rectangle ORCODOM {
+  usecase "Configurar productos de préstamo" as Productos
+  usecase "Simular cuota" as Simular
+  usecase "CU-08 · Enviar o reenviar solicitud" as Solicitar
+  usecase "CU-09 · Evaluar solicitud" as Evaluar
+  usecase "CU-10 · Aprobar, rechazar o devolver" as Decidir
+  usecase "Cancelar por desvinculación" as Cancelar
+  usecase "CU-11 · Confirmar desembolso" as Desembolsar
+}
+Socio -- Simular
+Socio -- Solicitar
+Oficial -- Simular
+Oficial -- Solicitar
+Oficial -- Evaluar
+Admin -- Simular
+Admin -- Solicitar
+Admin -- Productos
+Admin -- Decidir
+Admin -- Cancelar
+Cajero -- Desembolsar
+note right of Desembolsar : Requiere aprobación previa.\nNo se vuelve a decidir en Caja.
+@enduml

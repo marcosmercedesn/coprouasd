@@ -683,7 +683,7 @@ El resultado se guarda en:
 dist/orcodom-trabajo-final.pdf
 ```
 
-PlantUML genera los diagramas desde `diagrams/general/*.puml` y `diagrams/score/*.puml`. Pandoc y WeasyPrint compilan el documento maestro, los diagramas y las capturas.
+PlantUML genera las figuras desde `diagrams/general/`, `diagrams/score/`, `diagrams/use-cases/` y `diagrams/sequences/`. Pandoc y WeasyPrint compilan el documento maestro, su anexo UML, los diagramas y las capturas. Consulta el [inventario de diagramas](diagrams/README.md).
 
 ## Solución de problemas
 

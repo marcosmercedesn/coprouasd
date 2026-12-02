@@ -1,0 +1,27 @@
+@startuml
+title UC-D03 · Acceso, usuarios y permisos
+left to right direction
+skinparam shadowing false
+actor Usuario
+actor "Administrador de cooperativa" as Admin
+actor "Titular de enlace" as Titular
+rectangle ORCODOM {
+  usecase "CU-01 · Iniciar sesión" as Entrar
+  usecase "Cerrar sesión" as Salir
+  usecase "Invitar personal" as Personal
+  usecase "Habilitar acceso a un socio activo" as Socio
+  usecase "Emitir enlace de recuperación" as Recuperar
+  usecase "Configurar contraseña" as Configurar
+  usecase "Cambiar rol del personal" as Roles
+  usecase "Desactivar o reactivar cuenta" as Estado
+}
+Usuario -- Entrar
+Usuario -- Salir
+Admin -- Personal
+Admin -- Socio
+Admin -- Recuperar
+Admin -- Roles
+Admin -- Estado
+Titular -- Configurar
+note right of Roles : Limitado a la cooperativa;\nno concede roles de plataforma.
+@enduml

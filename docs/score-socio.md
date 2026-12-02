@@ -149,27 +149,23 @@ Para el proyecto universitario se priorizarán:
 
 La API comercial, los certificados externos y cualquier uso financiero real permanecerán como evolución futura.
 
-## 12. Diagramas esenciales
+## 12. Diagramas
 
-La iniciativa se explicará mediante tres diagramas PlantUML:
-
-### 12.1 Casos de uso
+### 12.1 Casos de uso (UC-D10)
 
 Presenta los actores, los límites del módulo y sus operaciones principales. La consulta por API y el certificado aparecen como evolución futura.
 
-![Casos de uso del score financiero](../diagrams/score/casos-uso-score.png)
+![UC-D10 · Score financiero y consentimiento](../diagrams/score/casos-uso-score.png)
 
 [Consultar fuente PlantUML](../diagrams/score/casos-uso-score.puml)
 
-[Importar XMI en Enterprise Architect](../diagrams/score/casos-uso-score-enterprise-architect.xmi) | [Guía de importación](../diagrams/score/README-enterprise-architect.md)
+### 12.2 Secuencias implementadas
 
-### 12.2 Actividad del ciclo del score
+S25 distingue el cálculo local del consolidado; S26 muestra cómo el consentimiento determina qué resultados se pueden consultar. S27, en el [anexo UML](anexo-diagramas-uml.md), documenta la resolución de una corrección.
 
-Resume el proceso desde la recepción de un evento financiero hasta la publicación del resultado, incluyendo datos insuficientes, reclamaciones y recálculos.
+![S25 · Calcular score local o consolidado](../diagrams/sequences/s25-calcular-score.png)
 
-![Actividad del ciclo del score financiero](../diagrams/score/actividad-ciclo-score.png)
-
-[Consultar fuente PlantUML](../diagrams/score/actividad-ciclo-score.puml)
+![S26 · Autorizar o revocar la consolidación](../diagrams/sequences/s26-consentimiento-score.png)
 
 ### 12.3 Clases conceptuales
 

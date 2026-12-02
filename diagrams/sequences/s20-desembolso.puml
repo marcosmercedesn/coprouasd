@@ -1,0 +1,30 @@
+@startuml
+title S20 · Desembolsar préstamo aprobado y generar cuotas
+hide footbox
+autonumber
+actor Cajero
+control "CreditApplication\nController" as Detalle
+control CreditWorkflow as Flujo
+control LoanService as Prestamo
+database "Base de datos" as BD
+Cajero -> Detalle : Confirmar desembolso
+Detalle -> Flujo : transition(disburse)
+Flujo -> BD : Bloquear membresía y solicitud
+alt Solicitud aprobada y no desembolsada
+    Flujo -> Flujo : Verificar que Caja no evaluó ni aprobó;\nrevalidar membresía, condiciones y documentos
+    Flujo -> Prestamo : disburse(solicitud)
+    group Transacción
+        Prestamo -> BD : Registrar desembolso y crear préstamo activo\ncon condiciones congeladas
+        loop Por cada mes del plazo
+            Prestamo -> BD : Guardar cuota con vencimiento, capital e interés
+        end
+        Prestamo -> BD : Auditar loan.disbursed
+    end
+    Detalle --> Cajero : Mostrar estado y enlace al préstamo
+else Ya desembolsada o acción no autorizada
+    Flujo --> Detalle : Rechazar; no duplicar préstamo ni cuotas
+    Detalle --> Cajero : Informar que la acción no está permitida
+else Condiciones o documentos no válidos
+    Flujo --> Detalle : Informar validación fallida; conservar aprobación
+end
+@enduml

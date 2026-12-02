@@ -1,0 +1,19 @@
+@startuml
+title S16 · Configurar y versionar un producto de préstamo
+hide footbox
+autonumber
+actor "Administrador de cooperativa" as Admin
+boundary "Livewire: LoanProducts" as Productos
+database "Base de datos" as BD
+Admin -> Productos : Guardar tasa, límites, plazo, documentos y disponibilidad
+Productos -> Productos : Autorizar administrador local y validar condiciones
+alt Nuevo producto
+    Productos -> BD : Crear producto y auditar condiciones iniciales
+else Edición con cambios
+    Productos -> BD : Bloquear producto; incrementar versión y guardar
+    Productos -> BD : Auditar condiciones anteriores y nuevas
+else Datos inválidos
+    Productos --> Admin : Mostrar validaciones; no cambiar el producto
+end
+note right of Productos : No se reescriben las condiciones congeladas\nni los préstamos desembolsados.
+@enduml

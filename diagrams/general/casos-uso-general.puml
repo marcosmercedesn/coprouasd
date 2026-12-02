@@ -1,64 +1,36 @@
 @startuml casos-uso-general
-title ORCODOM - Casos de uso generales
+title UC-D01 · Mapa general de ORCODOM
 left to right direction
 skinparam shadowing false
-skinparam packageStyle rectangle
-skinparam usecase {
-  BackgroundColor #F7F7F2
-  BorderColor #234E52
-  ArrowColor #234E52
-}
-
 actor Socio
-actor "Empleado" as Empleado
 actor Cajero
-actor "Analista de crédito" as Analista
-actor Gerente
-actor "Administrador de cooperativa" as AdminCoop
+actor "Oficial de crédito" as Oficial
+actor "Administrador de cooperativa" as Admin
 actor Auditor
-actor "Oficial de cumplimiento" as Cumplimiento
-
-Cajero --|> Empleado
-Analista --|> Empleado
-Gerente --|> Empleado
-AdminCoop --|> Empleado
-Auditor --|> Empleado
-Cumplimiento --|> Empleado
-
+actor "Administrador de plataforma" as Plataforma
 rectangle ORCODOM {
-  usecase "CU-02\nSolicitar afiliación" as UC02
-  usecase "CU-03\nDecidir afiliación" as UC03
-  usecase "CU-05/CU-06\nRegistrar depósito o retiro" as UC05
-  usecase "CU-07\nConsultar productos propios" as UC07
-  usecase "CU-08\nSolicitar préstamo" as UC08
-  usecase "CU-09\nEvaluar solicitud" as UC09
-  usecase "CU-10\nDecidir solicitud" as UC10
-  usecase "CU-11\nDesembolsar préstamo" as UC11
-  usecase "CU-12\nRegistrar pago" as UC12
-  usecase "CU-13\nConsultar score" as UC13
-  usecase "CU-14\nReclamar información" as UC14
-  usecase "CU-15\nAuditar operación" as UC15
-  usecase "Gestionar productos,\nusuarios y permisos" as UC16
-  usecase "Revisar expediente\ny alertas" as UC17
+  usecase "Gestionar cooperativas" as Coop
+  usecase "Gestionar acceso local" as Acceso
+  usecase "Gestionar membresías\nincluida la desvinculación" as Socios
+  usecase "Consultar expediente\ny productos propios" as Portal
+  usecase "Gestionar ahorros y retiros" as Ahorros
+  usecase "Solicitar y tramitar crédito" as Credito
+  usecase "Desembolsar y cobrar préstamos" as Caja
+  usecase "Consultar score financiero" as Score
+  usecase "Consultar reportes y auditoría" as Reportes
 }
-
-Socio --> UC02
-Socio --> UC07
-Socio --> UC08
-Socio --> UC13
-Socio --> UC14
-AdminCoop --> UC03
-Cajero --> UC05
-Cajero --> UC11
-Cajero --> UC12
-Analista --> UC09
-Gerente --> UC10
-Empleado --> UC13
-Auditor --> UC15
-AdminCoop --> UC16
-Cumplimiento --> UC17
-
-UC08 .> UC13 : <<include>>
-UC09 .> UC13 : <<include>>
-UC11 .> UC10 : <<include>>
+Plataforma -- Coop
+Admin -- Acceso
+Admin -- Socios
+Socio -- Socios
+Socio -- Portal
+Cajero -- Ahorros
+Socio -- Credito
+Oficial -- Credito
+Admin -- Credito
+Cajero -- Caja
+Socio -- Score
+Auditor -- Score
+Admin -- Reportes
+Auditor -- Reportes
 @enduml
