@@ -27,7 +27,7 @@ Los identificadores **CU-xx** nombran casos del catálogo; **UC-Dxx** identifica
 | CU-19 | Aplicar abono a capital | Cajero o administrador |
 | CU-20 | Reversar pago de préstamo | Administrador de cooperativa |
 
-![UC-D01 · Mapa general de ORCODOM](../diagrams/general/casos-uso-general.png)
+![UC-D01 · Diagrama de casos de uso UML — Mapa general de ORCODOM](../diagrams/general/casos-uso-general.svg)
 
 ## 2. Afiliación y ficha del socio
 
@@ -35,9 +35,9 @@ Los identificadores **CU-xx** nombran casos del catálogo; **UC-Dxx** identifica
 
 La ficha permite consultar cuentas y créditos según el rol. El socio puede solicitar correcciones; la decisión no modifica automáticamente sus datos. Si la identidad es compartida, solo la administración de plataforma puede editar los datos personales. Las notas internas no se muestran al socio.
 
-![UC-D04 · Afiliación y ficha del socio](../diagrams/use-cases/uc-d04-socios.png)
+![UC-D04 · Diagrama de casos de uso UML — Afiliación y ficha del socio](../diagrams/use-cases/uc-d04-socios.svg)
 
-![S06 · Registrar y decidir una afiliación](../diagrams/sequences/s06-afiliacion.png)
+![S06 · Diagrama de secuencia UML — Registrar y decidir una afiliación](../diagrams/sequences/s06-afiliacion.svg)
 
 ## 3. Desvinculación del socio
 
@@ -45,9 +45,9 @@ La ficha permite consultar cuentas y créditos según el rol. El socio puede sol
 
 **CU-17.** El administrador revisa la bandeja y registra una decisión motivada. El rechazo conserva la membresía. Para aprobar, debe confirmar la revocación y comprobar que no haya saldos de ahorro, préstamos por liquidar ni solicitudes de crédito abiertas. El sistema repite las verificaciones al confirmar y no paga, cancela ni liquida obligaciones automáticamente. La aprobación revoca el acceso solo a la cooperativa de la membresía y deja el historial disponible para los roles autorizados.
 
-![UC-D05 · Desvinculación del socio](../diagrams/use-cases/uc-d05-desvinculacion.png)
+![UC-D05 · Diagrama de casos de uso UML — Desvinculación del socio](../diagrams/use-cases/uc-d05-desvinculacion.svg)
 
-![S09 · Solicitar y resolver la desvinculación](../diagrams/sequences/s09-desvinculacion.png)
+![S09 · Diagrama de secuencia UML — Solicitar y resolver la desvinculación](../diagrams/sequences/s09-desvinculacion.svg)
 
 ## 4. Ahorros y operaciones de Caja
 
@@ -55,11 +55,11 @@ La ficha permite consultar cuentas y créditos según el rol. El socio puede sol
 
 **CU-18.** El administrador selecciona una operación original e indica el motivo. El sistema escribe un movimiento compensatorio sin editar el original. Bloquea el reverso repetido, de un reverso, de un socio desvinculado o que deje el saldo negativo.
 
-![UC-D07 · Ahorros y Caja](../diagrams/use-cases/uc-d07-ahorros.png)
+![UC-D07 · Diagrama de casos de uso UML — Ahorros y Caja](../diagrams/use-cases/uc-d07-ahorros.svg)
 
-![S14 · Registrar un retiro de ahorros](../diagrams/sequences/s14-retiro.png)
+![S14 · Diagrama de secuencia UML — Registrar un retiro de ahorros](../diagrams/sequences/s14-retiro.svg)
 
-![S15 · Reversar un movimiento de ahorro](../diagrams/sequences/s15-reverso-ahorro.png)
+![S15 · Diagrama de secuencia UML — Reversar un movimiento de ahorro](../diagrams/sequences/s15-reverso-ahorro.svg)
 
 ## 5. Productos, solicitud y desembolso de crédito
 
@@ -69,11 +69,11 @@ La ficha permite consultar cuentas y créditos según el rol. El socio puede sol
 
 **CU-11.** Caja confirma el desembolso por separado. El cajero no puede ser el evaluador ni el aprobador. En una transacción se crea el préstamo activo, se genera la cuota de cada mes y se registra el evento. Un segundo desembolso de esa solicitud se bloquea.
 
-![UC-D08 · Productos y originación de crédito](../diagrams/use-cases/uc-d08-originacion.png)
+![UC-D08 · Diagrama de casos de uso UML — Productos y originación de crédito](../diagrams/use-cases/uc-d08-originacion.svg)
 
-![S18 · Solicitud, evaluación y decisión](../diagrams/general/secuencia-solicitud-prestamo.png)
+![S18 · Diagrama de secuencia UML — Solicitud, evaluación y decisión](../diagrams/general/secuencia-solicitud-prestamo.svg)
 
-![S20 · Desembolsar un préstamo aprobado](../diagrams/sequences/s20-desembolso.png)
+![S20 · Diagrama de secuencia UML — Desembolsar un préstamo aprobado](../diagrams/sequences/s20-desembolso.svg)
 
 ## 6. Cobros, abonos y reversos
 
@@ -83,13 +83,13 @@ La ficha permite consultar cuentas y créditos según el rol. El socio puede sol
 
 **CU-20.** Solo el administrador reversa el último pago no reversado con instantánea disponible. Se restauran saldo, estado y cuotas anteriores y se conserva la operación original. No se permite el reverso para una membresía desvinculada.
 
-![UC-D09 · Cobros y administración de préstamos](../diagrams/use-cases/uc-d09-cobros.png)
+![UC-D09 · Diagrama de casos de uso UML — Cobros y administración de préstamos](../diagrams/use-cases/uc-d09-cobros.svg)
 
-![S21 · Registrar pago ordinario de cuotas](../diagrams/sequences/s21-pagar-cuotas.png)
+![S21 · Diagrama de secuencia UML — Registrar pago ordinario de cuotas](../diagrams/sequences/s21-pagar-cuotas.svg)
 
-![S22 · Abonar a capital y recalcular cuotas](../diagrams/sequences/s22-abono-capital.png)
+![S22 · Diagrama de secuencia UML — Abonar a capital y recalcular cuotas](../diagrams/sequences/s22-abono-capital.svg)
 
-![S24 · Reversar último pago elegible](../diagrams/sequences/s24-reverso-pago.png)
+![S24 · Diagrama de secuencia UML — Reversar último pago elegible](../diagrams/sequences/s24-reverso-pago.svg)
 
 ## 7. Score financiero
 
@@ -103,6 +103,6 @@ Los reportes de cartera y Caja son consultas de la cooperativa y permiten export
 
 **CU-15.** El auditor o el administrador consulta la bitácora local por acción, usuario o fechas. La vista es de solo lectura y puede enlazar el objeto registrado cuando está disponible.
 
-![UC-D11 · Reportes de cartera y cuadre de Caja](../diagrams/use-cases/uc-d11-reportes.png)
+![UC-D11 · Diagrama de casos de uso UML — Reportes de cartera y cuadre de Caja](../diagrams/use-cases/uc-d11-reportes.svg)
 
-![S29 · Consultar y exportar el cuadre de Caja](../diagrams/sequences/s29-cuadre-caja.png)
+![S29 · Diagrama de secuencia UML — Consultar y exportar el cuadre de Caja](../diagrams/sequences/s29-cuadre-caja.svg)

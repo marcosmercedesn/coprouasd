@@ -1,6 +1,8 @@
 # Diagramas de ORCODOM
 
-PlantUML es la fuente editable. `bash scripts/build-docs.sh` regenera los PNG y compila el PDF maestro. **Cuerpo** incluye el capítulo de casos de uso y el de score; **anexo** remite al [anexo UML](../docs/anexo-diagramas-uml.md).
+PlantUML es la fuente editable. `bash scripts/build-docs.sh` regenera los SVG para el PDF maestro y los PNG para la presentación. El informe usa SVG para conservar como texto buscable los rótulos de los diagramas. **Cuerpo** incluye el capítulo de casos de uso y el de score; **anexo** remite al [anexo UML](../docs/anexo-diagramas-uml.md).
+
+La [presentación PDF de diagramas](../dist/orcodom-presentacion-diagramas.pdf) reúne las figuras con su resumen, notas para exponer e índice navegable. Regenera solo ese PDF con `node scripts/build-diagram-presentation.mjs` desde la raíz, con PlantUML, WeasyPrint y las dependencias Python del informe. Los textos de exposición están en [guion-diagramas.json](../docs/guion-diagramas.json).
 
 ## Casos de uso
 

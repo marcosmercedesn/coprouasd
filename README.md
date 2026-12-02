@@ -665,10 +665,14 @@ APP_URL=http://localhost:8080 npm run capture:evidence
 
 ### Generar diagramas y PDF final
 
-En macOS, las herramientas pueden instalarse con Homebrew:
+En macOS, instala las herramientas y, desde la raíz del repositorio, prepara
+el entorno Python que normaliza los enlaces internos del PDF:
 
 ```bash
-brew install plantuml pandoc weasyprint
+brew install plantuml pandoc weasyprint python
+python3 -m venv .build/docs-venv
+source .build/docs-venv/bin/activate
+python3 -m pip install -r scripts/requirements-docs.txt
 ```
 
 Desde la raíz del repositorio:
@@ -683,7 +687,7 @@ El resultado se guarda en:
 dist/orcodom-trabajo-final.pdf
 ```
 
-PlantUML genera las figuras desde `diagrams/general/`, `diagrams/score/`, `diagrams/use-cases/` y `diagrams/sequences/`. Pandoc y WeasyPrint compilan el documento maestro, su anexo UML, los diagramas y las capturas. Consulta el [inventario de diagramas](diagrams/README.md).
+PlantUML genera las figuras desde `diagrams/general/`, `diagrams/score/`, `diagrams/use-cases/` y `diagrams/sequences/`. Pandoc y WeasyPrint compilan el documento maestro y su anexo UML como PDF con texto seleccionable; los diagramas se incrustan como SVG con rótulos buscables. Las capturas de la aplicación permanecen como imágenes. El índice incluye capítulos, secciones y subsecciones; las tablas individuales del diccionario quedan fuera del índice general. Consulta el [inventario de diagramas](diagrams/README.md).
 
 ## Solución de problemas
 

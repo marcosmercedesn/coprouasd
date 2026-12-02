@@ -30,11 +30,11 @@ Analizar y diseñar una solución que centralice las operaciones esenciales de s
 
 ORCODOM recibe datos de socios y empleados, administra operaciones simuladas y produce comprobantes, estados, alertas y reportes. Bancos, correo, IDECOOP y UAF se representan como actores o servicios externos. En la primera versión no existen transferencias ni remisiones regulatorias automáticas.
 
-![Diagrama de contexto](../diagrams/general/contexto-sistema.png)
+![Diagrama de contexto — Límite del sistema, actores y servicios externos](../diagrams/general/contexto-sistema.svg)
 
 El flujo de datos de nivel 1 separa identidad, operaciones, crédito, score y auditoría, y muestra los almacenes lógicos que conservan su información.
 
-![Diagrama de flujo de datos nivel 1](../diagrams/general/dfd-nivel-1.png)
+![Diagrama de flujo de datos (DFD), nivel 1 — Procesos y almacenes del sistema](../diagrams/general/dfd-nivel-1.svg)
 
 ## 5. Actores
 
@@ -110,7 +110,7 @@ El motor utiliza indicadores financieros locales o los consolida desde las membr
 - **Préstamo:** activo o pagado. El atraso se identifica por las cuotas impagas vencidas.
 - **Movimiento de ahorro:** depósito, retiro o reverso. El reverso se vincula al original, que permanece en el historial.
 
-![Estados de solicitud de préstamo](../diagrams/general/estados-solicitud-prestamo.png)
+![Diagrama de estados UML — Estados y transiciones de una solicitud de préstamo](../diagrams/general/estados-solicitud-prestamo.svg)
 
 ## 9. Información administrada
 

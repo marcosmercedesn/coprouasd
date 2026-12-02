@@ -1,0 +1,552 @@
+{
+  "UC-D01": {
+    "resumen": "Mapa del alcance de ORCODOM: relaciona a socios, personal y administradores con las capacidades disponibles sin mostrar el orden de cada trámite.",
+    "elementos": "El rectángulo delimita ORCODOM. Los actores representan roles, no personas concretas: socio, cajero, oficial de crédito, administrador local, auditor y administrador de plataforma.",
+    "lectura": [
+      "Ubica la gestión de cooperativas y el acceso local: el administrador de plataforma y el administrador de una cooperativa tienen responsabilidades distintas.",
+      "Sigue las asociaciones del socio hacia sus productos, membresía, crédito y score; Caja aparece donde registra operaciones.",
+      "Cierra con reportes y auditoría: la participación de un actor no le concede permisos fuera de su cooperativa."
+    ],
+    "alcance": "Es una vista de capacidades, no un catálogo completo de permisos ni un flujo. No implica banca real, cierre físico de caja o aprobación automática.",
+    "guion": "Este mapa responde quién usa cada parte. Para saber cómo se valida un retiro o quién puede desembolsar, pasamos a los casos temáticos y las secuencias."
+  },
+  "UC-D02": {
+    "resumen": "Separa la gestión de organizaciones de la administración diaria de usuarios y operaciones en cada cooperativa.",
+    "elementos": "Administrador de plataforma, administrador local, alta de cooperativa, emisión del acceso inicial, consulta de recuentos y ficha personal compartida.",
+    "lectura": [
+      "Empieza con el alta de una cooperativa: el registro incluye preparar el acceso del primer administrador local.",
+      "Distingue emitir el enlace de usarlo: el administrador local configura su propia contraseña.",
+      "Explica que editar una ficha personal compartida cambia datos de identidad, no las credenciales de las cuentas."
+    ],
+    "alcance": "La relación «include» indica que emitir el acceso inicial forma parte del alta; no expresa una secuencia entre todos los casos.",
+    "guion": "La plataforma crea la organización y le entrega su primer acceso. A partir de ahí, la cooperativa administra sus propias cuentas."
+  },
+  "UC-D03": {
+    "resumen": "Identifica qué acciones realiza cada usuario para iniciar sesión, activar su cuenta o administrar el acceso de otras personas.",
+    "elementos": "Usuario autenticado, titular de un enlace y administrador de cooperativa. Los casos cubren sesión, invitaciones, recuperación, roles y estado de cuenta.",
+    "lectura": [
+      "Separa iniciar y cerrar sesión de configurar una contraseña mediante un enlace.",
+      "Sigue las acciones de administración: invitar personal, vincular socio activo o emitir recuperación.",
+      "Señala que el cambio de rol local no asigna privilegios de plataforma."
+    ],
+    "alcance": "El estado de una cuenta de acceso es distinto del estado de la membresía. Un administrador local opera dentro de su cooperativa.",
+    "guion": "La misma interfaz recibe a distintos roles, pero no todos pueden invitar, recuperar o cambiar accesos. Esa frontera se ve antes de entrar al detalle técnico."
+  },
+  "UC-D04": {
+    "resumen": "Agrupa la afiliación y el cuidado de la ficha del socio, distinguiendo lo que se puede consultar, solicitar o editar.",
+    "elementos": "Socio, administrador local, administrador de plataforma, oficial de crédito y auditor; registro y decisión de afiliación, ficha, correcciones y notas.",
+    "lectura": [
+      "El administrador registra y decide la afiliación; suspender o reactivar son acciones distintas.",
+      "El socio consulta su ficha y pide correcciones, pero solicitar una corrección no cambia por sí solo sus datos.",
+      "Separa notas internas de ficha visible y explica la excepción de edición cuando la ficha es compartida."
+    ],
+    "alcance": "El auditor puede consultar notas según el diagrama; no le corresponde agregarlas ni decidir la afiliación. Dar acceso al portal es otro proceso.",
+    "guion": "Una persona puede tener varias membresías. Por eso la ficha personal, la afiliación local y las notas internas se manejan con permisos distintos."
+  },
+  "UC-D05": {
+    "resumen": "Muestra quién puede solicitar, aprobar, rechazar o consultar la baja de un socio y qué incluye la aprobación.",
+    "elementos": "Socio, administrador y auditor. Aprobar incluye verificar obligaciones y revocar el acceso del socio en la cooperativa.",
+    "lectura": [
+      "El socio inicia la solicitud y puede consultar su estado e historial según su acceso.",
+      "El administrador revisa la bandeja y elige aprobar o rechazar; el auditor consulta, no resuelve.",
+      "La aprobación exige liquidar ahorros y créditos pendientes antes de revocar el acceso local."
+    ],
+    "alcance": "La baja no liquida saldos automáticamente, no borra el historial ni retira el acceso del socio a otra cooperativa.",
+    "guion": "La baja tiene un solicitante y un responsable de decisión. No se puede aprobar solo porque el socio la pidió: primero deben resolverse las obligaciones."
+  },
+  "UC-D06": {
+    "resumen": "Delimita el acceso a documentos privados y la asociación opcional de un archivo con una solicitud de préstamo.",
+    "elementos": "Socio, administrador, oficial de crédito y auditor. Los casos distinguen cargar, vincular, consultar y descargar.",
+    "lectura": [
+      "Ubica los roles que pueden cargar documentos y los que solo consultan o descargan.",
+      "Lee «extend» como un paso opcional al cargar: vincular un documento a una solicitud.",
+      "La solicitud debe pertenecer a la membresía seleccionada; descargar también requiere autorización."
+    ],
+    "alcance": "Cargar un archivo no lo publica. El expediente se accede según rol, cooperativa y membresía; el auditor no carga en esta vista.",
+    "guion": "El documento se conserva en un expediente privado. Si corresponde a un préstamo, puede vincularse, pero no a una solicitud de otro socio."
+  },
+  "UC-D07": {
+    "resumen": "Distingue operaciones de Caja de las consultas de solo lectura y muestra quién puede revertir un movimiento.",
+    "elementos": "Cajero, administrador, socio y auditor. Cuenta, depósito, retiro, historial, documentos PDF y reverso.",
+    "lectura": [
+      "Caja y administración pueden abrir cuentas y registrar depósitos o retiros.",
+      "El socio consulta su saldo e historial; la descarga de comprobantes no modifica el libro.",
+      "Solo el administrador aparece asociado al reverso, que es distinto de registrar un retiro."
+    ],
+    "alcance": "La autorización para operar no elimina los controles de saldo y estado. Un reverso conserva el movimiento original.",
+    "guion": "Separar consulta y operación evita confundir ver un saldo con editarlo. Depositar, retirar y reversar dejan movimientos distintos."
+  },
+  "UC-D08": {
+    "resumen": "Organiza el crédito desde la configuración del producto hasta el desembolso, separando las responsabilidades de cada rol.",
+    "elementos": "Socio, oficial de crédito, administrador y cajero. Producto, simulación, envío, evaluación, decisión, cancelación por baja y desembolso.",
+    "lectura": [
+      "Distingue configurar un producto, simular una cuota y enviar una solicitud: no son la misma acción.",
+      "El oficial evalúa y el administrador decide; aprobar, rechazar y devolver son resultados distintos.",
+      "Caja desembolsa después de la aprobación. La cancelación administrativa por baja solo aplica a solicitudes elegibles."
+    ],
+    "alcance": "El diagrama asigna roles; para ver el orden y las validaciones consulta S18 y S20. Aprobar no crea el préstamo.",
+    "guion": "El crédito separa la evaluación de la decisión y del desembolso. Cada paso tiene un responsable y ninguno lo sustituye el score."
+  },
+  "UC-D09": {
+    "resumen": "Agrupa los recorridos después del desembolso: encontrar el préstamo, cobrar, aplicar capital, liquidar y corregir pagos.",
+    "elementos": "Cajero, administrador y lector autorizado. Búsqueda, cuotas vencidas, pago ordinario, abono, liquidación, PDFs y reverso.",
+    "lectura": [
+      "Empieza por la búsqueda y el detalle del préstamo; el permiso de lectura no autoriza cobros.",
+      "Compara pago de cuotas con abono a capital: solo este último puede recalcular cuota o plazo.",
+      "Señala que reversar un pago elegible corresponde al administrador, no a cualquier cobrador."
+    ],
+    "alcance": "Un préstamo puede liquidarse anticipadamente sin intereses futuros mediante el flujo de abono. El reverso tiene requisitos propios.",
+    "guion": "Una vez desembolsado, no todos los pagos producen el mismo efecto. El tipo de operación determina qué cambia en el saldo y el calendario."
+  },
+  "UC-D10": {
+    "resumen": "Distingue consulta, cálculo, consentimiento y corrección del score, con un bloque explícito de servicios futuros.",
+    "elementos": "Socio, personal autorizado, administrador, oficial de crédito y entidad externa futura; puntaje, factores, consolidación y correcciones.",
+    "lectura": [
+      "El socio consulta y puede autorizar o revocar la consolidación o pedir una corrección.",
+      "Identifica quién calcula, quién consulta y quién resuelve una corrección; son permisos distintos.",
+      "Señala el rectángulo de evolución futura: certificado externo y API no están implementados."
+    ],
+    "alcance": "La consolidación usa indicadores de membresías activas solo con consentimiento. El score orienta el análisis, pero no decide el crédito.",
+    "guion": "La aplicación puede mostrar y explicar el score. Compartir indicadores requiere una acción del socio; ninguna integración externa se presenta como operativa."
+  },
+  "UC-D11": {
+    "resumen": "Separa los reportes de cartera y de Caja y deja visible la auditoría asociada a sus exportaciones.",
+    "elementos": "Administrador y auditor; consulta de cartera, cuadre de Caja, exportación CSV y registro de exportación.",
+    "lectura": [
+      "Cartera responde qué préstamos coinciden con filtros y cuáles son sus totales.",
+      "Cuadre de Caja reúne entradas, salidas y reversos por el período seleccionado.",
+      "Ambas exportaciones incluyen registrar el evento; la exportación no se limita a la página visible."
+    ],
+    "alcance": "El cuadre representa operaciones registradas. No equivale al arqueo ni al cierre físico de efectivo.",
+    "guion": "Cartera y Caja responden preguntas diferentes. Lo común es que la consulta se acota a la cooperativa y la exportación deja evidencia."
+  },
+  "UC-D12": {
+    "resumen": "Muestra que la bitácora es consultable por roles autorizados y no puede modificarse desde el módulo de auditoría.",
+    "elementos": "Auditor y administrador; consulta de bitácora, filtro opcional y evidencia del evento.",
+    "lectura": [
+      "Ubica el caso base consultar bitácora; ambos roles lo tienen asociado.",
+      "Filtrar por acción, usuario o fechas restringe la vista de forma opcional.",
+      "La consulta muestra actor, fecha, acción y objeto o referencia cuando existe."
+    ],
+    "alcance": "No hay casos de editar o borrar eventos. Un enlace al objeto depende de que haya una referencia disponible.",
+    "guion": "El módulo no ejecuta la operación financiera: muestra qué pasó y quién intervino, sin reescribir la evidencia."
+  },
+  "S01": {
+    "resumen": "El administrador de plataforma crea una cooperativa y genera el acceso inicial del administrador local en una misma operación.",
+    "elementos": "Administrador de plataforma, pantalla de cooperativas, base de datos, servicio de acceso y auditoría.",
+    "lectura": [
+      "La pantalla valida el rol, los datos de la organización y la disponibilidad del correo.",
+      "Si todo es válido se guardan la organización activa y la cuenta local, junto con los eventos de creación e invitación.",
+      "El servicio emite un enlace de configuración; la pantalla lo muestra para compartirlo en privado."
+    ],
+    "alcance": "Un correo ocupado o datos inválidos no dan lugar a un alta. El enlace habilita configurar una contraseña; no es una sesión iniciada.",
+    "guion": "Primero se crea el contexto de la cooperativa y luego se prepara quién lo va a administrar. El sistema deja evidencia de ambos pasos."
+  },
+  "S02": {
+    "resumen": "El administrador invita a personal o vincula a un socio activo y el titular activa el acceso con un enlace de un solo uso.",
+    "elementos": "Administrador local, titular, módulo de usuarios, servicio de acceso, configuración de contraseña y almacenamiento.",
+    "lectura": [
+      "Verifica correo único y, para un socio, membresía activa sin cuenta ya enlazada.",
+      "Crea la cuenta local, audita la invitación y entrega al administrador un enlace privado para el titular.",
+      "Al configurar una contraseña, el servidor valida y consume el token, guarda el hash e invalida sesiones previas."
+    ],
+    "alcance": "Una invitación inválida no crea acceso. Un token vencido, consumido o inválido no modifica la contraseña.",
+    "guion": "Invitar y activar son dos acciones: la primera asigna el acceso local; la segunda prueba que el destinatario posee el enlace válido."
+  },
+  "S03": {
+    "resumen": "Una cuenta activa con credenciales correctas obtiene una sesión y un panel limitado a su rol y cooperativa.",
+    "elementos": "Usuario, controlador de acceso, sesión, auditoría y panel.",
+    "lectura": [
+      "El usuario envía sus credenciales y el controlador comprueba si corresponden a una cuenta activa.",
+      "Si se acepta, se regenera la sesión, se registra auth.login y se redirige al destino previsto o al panel.",
+      "Al cargar el resumen, el panel consulta únicamente los indicadores permitidos por el contexto autenticado."
+    ],
+    "alcance": "Credenciales no válidas o cuenta inactiva conducen al mensaje de rechazo, sin sesión autenticada.",
+    "guion": "Identificar al usuario no autoriza ver todo: una vez autenticado, el panel vuelve a consultar con su rol y organización."
+  },
+  "S04": {
+    "resumen": "La recuperación separa la emisión administrativa del enlace y el cambio de contraseña por su titular.",
+    "elementos": "Administrador local, titular, área de usuarios, servicio de acceso, controlador de contraseña y base.",
+    "lectura": [
+      "Se busca una cuenta activa y elegible de la cooperativa y se registra que se emitió el acceso.",
+      "El administrador comparte el enlace privado; el titular propone una nueva contraseña.",
+      "El servidor valida el token, actualiza el hash, consume el enlace e invalida sesiones y token de recuerdo."
+    ],
+    "alcance": "No se muestran ni recuperan contraseñas anteriores. Un enlace inválido o vencido no cambia la clave.",
+    "guion": "El administrador entrega un mecanismo de recuperación, no una contraseña. El cambio efectivo lo realiza el titular con un token que se consume."
+  },
+  "S05": {
+    "resumen": "Un cambio de rol o la desactivación de una cuenta invalida el acceso anterior y deja un evento de auditoría.",
+    "elementos": "Administrador local, área de usuarios, servicio AccountAccess, sesiones y auditoría.",
+    "lectura": [
+      "El administrador elige una cuenta autorizada dentro de su cooperativa y el servidor la bloquea para actualizarla.",
+      "En la rama de rol se cambia el permiso del personal; en la de baja de cuenta se marca inactiva.",
+      "En ambos casos se retiran credenciales temporales pertinentes, se invalidan sesiones y se audita la acción."
+    ],
+    "alcance": "Desactivar una cuenta de acceso no equivale a desvincular la membresía. La invalidación de sesiones almacenadas depende del mecanismo usado.",
+    "guion": "Cuando cambia el permiso no basta con esconder opciones. El sistema también invalida el acceso anterior y registra por qué cambió."
+  },
+  "S06": {
+    "resumen": "Registra una afiliación local sin duplicar la identidad y separa el alta pendiente de la decisión administrativa.",
+    "elementos": "Administrador, formulario de registro, ficha del socio, identidad global, membresía y auditoría.",
+    "lectura": [
+      "Se busca o crea la persona por documento y se comprueba si ya existe una membresía en esa cooperativa.",
+      "Sin duplicado, se crea una membresía pendiente con número propio y se registra el alta.",
+      "En la ficha, el administrador aprueba o rechaza con motivo; el servidor comprueba que la transición siga disponible."
+    ],
+    "alcance": "El duplicado se bloquea por cooperativa. Aprobar activa la membresía, pero el acceso al portal se habilita aparte.",
+    "guion": "Una identidad compartida no es una afiliación compartida. La solicitud nace pendiente y solo cambia cuando se registra la decisión."
+  },
+  "S07": {
+    "resumen": "Muestra la transición administrativa entre membresía activa y suspendida, con motivo y trazabilidad.",
+    "elementos": "Administrador local, ficha de la membresía, validación de transición, base y auditoría.",
+    "lectura": [
+      "El administrador envía el estado objetivo y el motivo.",
+      "El servidor bloquea la membresía de la cooperativa y comprueba su estado actual.",
+      "Si corresponde, guarda el cambio y su evidencia; un estado incompatible se conserva sin cambios."
+    ],
+    "alcance": "Suspender no equivale a revocar la cuenta ni a aprobar la desvinculación; esa baja se tramita por S09.",
+    "guion": "La suspensión es reversible. El cambio se valida contra el estado real de la membresía, no solo contra la opción mostrada en la pantalla."
+  },
+  "S08": {
+    "resumen": "El socio solicita corregir su ficha; resolver la solicitud y editar datos son acciones distintas y auditables.",
+    "elementos": "Socio, administrador, editor autorizado, módulo de correcciones, ficha y base de datos.",
+    "lectura": [
+      "El socio describe la corrección. La aplicación evita otra solicitud pendiente del mismo tipo.",
+      "Si es necesario, un editor autorizado modifica la ficha en una operación aparte.",
+      "El administrador registra aprobación o rechazo con motivo, responsable y fecha."
+    ],
+    "alcance": "Aprobar la solicitud no edita datos automáticamente. Si la identidad es compartida, la edición corresponde a administración de plataforma.",
+    "guion": "La ficha no cambia porque alguien pida una corrección: se registra la petición, se revisa el permiso de edición y luego se deja una resolución."
+  },
+  "S09": {
+    "resumen": "El socio pide la baja y el administrador solo puede aprobarla cuando se resuelven los ahorros y créditos pendientes.",
+    "elementos": "Socio, administrador, controlador de desvinculación, servicio de acceso, membresía y auditoría.",
+    "lectura": [
+      "Se registra motivo y solicitud pendiente, evitando duplicados para la misma membresía.",
+      "El administrador puede rechazar sin alterar el acceso. Para aprobar, el servidor verifica saldos, préstamos y solicitudes de crédito.",
+      "Tras una aprobación válida, guarda la baja y su trazabilidad y revoca el acceso local del socio."
+    ],
+    "alcance": "La aprobación no liquida deudas ni borra registros. Si hay una obligación o falta la confirmación, no se ejecuta la baja.",
+    "guion": "La última validación protege el cierre de la membresía: primero se resuelven las obligaciones; solo entonces se revoca el acceso en esa cooperativa."
+  },
+  "S10": {
+    "resumen": "Vincula un archivo válido a un expediente autorizado y guarda su ubicación privada junto con los metadatos.",
+    "elementos": "Usuario autorizado, Livewire de documentos, almacenamiento privado, expediente y auditoría.",
+    "lectura": [
+      "El usuario selecciona membresía, tipo y, si corresponde, solicitud de préstamo.",
+      "La pantalla valida archivo, permisos y relación de la solicitud con la membresía.",
+      "Solo si se almacena el archivo, se guardan metadatos y se registra document.uploaded."
+    ],
+    "alcance": "Se admiten los tipos y tamaños indicados en el diagrama. Si falla la escritura del archivo, no se registran metadatos de éxito.",
+    "guion": "Primero se verifica el expediente y luego se guarda el archivo en privado. Una carga correcta se puede rastrear por sus metadatos."
+  },
+  "S11": {
+    "resumen": "La descarga resuelve el documento en su contexto local, verifica el permiso y entrega el archivo sin exponer su ubicación privada.",
+    "elementos": "Usuario autenticado, controlador de documentos, base de datos, almacenamiento protegido y auditoría.",
+    "lectura": [
+      "El controlador resuelve el identificador de documento en el contexto de la cooperativa.",
+      "Verifica rol y acceso a la membresía antes de abrir el archivo.",
+      "En la rama autorizada registra la descarga y entrega el flujo del archivo por HTTP."
+    ],
+    "alcance": "Si el documento es ajeno o el rol no aplica, devuelve 404 sin entregar ni revelar el archivo.",
+    "guion": "Tener un identificador no basta. El servidor aplica el alcance de la cooperativa y la membresía antes de leer el archivo."
+  },
+  "S12": {
+    "resumen": "Caja abre o recupera el ahorro ordinario de una membresía activa que pertenece a su cooperativa.",
+    "elementos": "Cajero o administrador, pantalla Savings, membresía, cuenta de ahorro y base de datos.",
+    "lectura": [
+      "Caja selecciona al socio; la aplicación verifica el rol y la membresía.",
+      "Bloquea el registro local y comprueba que la afiliación esté activa.",
+      "Obtiene la cuenta existente o crea una en DOP con saldo inicial cero y deja evidencia."
+    ],
+    "alcance": "Una membresía inactiva o no visible no permite abrir la cuenta. Abrir la cuenta no registra un depósito.",
+    "guion": "La cuenta se asocia a la membresía, no solo a la persona. Si ya existe, se utiliza la misma; no se crea otra por repetir la acción."
+  },
+  "S13": {
+    "resumen": "El depósito aumenta el saldo y guarda el movimiento, su referencia y la evidencia en una transacción.",
+    "elementos": "Caja, pantalla Savings, SavingsService, cuenta, transacciones y controlador de comprobantes.",
+    "lectura": [
+      "Caja envía cuenta, monto y concepto. El servicio bloquea cuenta y membresía y revisa la clave de envío.",
+      "Si la cuenta está activa y la operación es válida, acredita el saldo y registra el movimiento y su referencia.",
+      "El comprobante puede solicitarse después; la exportación se autoriza y audita aparte."
+    ],
+    "alcance": "Un reenvío devuelve el movimiento existente sin acreditar de nuevo; una operación inválida no modifica el saldo.",
+    "guion": "El saldo sube porque se registró un depósito auditable. Repetir el envío no produce un segundo abono."
+  },
+  "S14": {
+    "resumen": "Caja descuenta un retiro autorizado y con fondos suficientes, y la referencia queda en el historial.",
+    "elementos": "Caja, formulario de retiros, SavingsService, saldo, movimiento, auditoría y comprobante PDF.",
+    "lectura": [
+      "Caja abre una cuenta concreta y envía el importe desde la pantalla de retiros.",
+      "El servicio bloquea la cuenta, comprueba estado y saldo, y verifica que la clave de envío no se haya aplicado.",
+      "Un retiro válido descuenta el saldo y deja un movimiento y comprobante consultable."
+    ],
+    "alcance": "Saldo insuficiente, cuenta o membresía inactiva no generan débito. Un reenvío de la misma operación no vuelve a descontar.",
+    "guion": "Aquí se ve la diferencia entre mostrar cuánto hay y autorizar un retiro: el servicio vuelve a verificar el saldo antes del débito."
+  },
+  "S15": {
+    "resumen": "Un reverso de ahorros corrige el saldo mediante un movimiento compensatorio ligado al original.",
+    "elementos": "Administrador, detalle de la cuenta, SavingsService, transacción original, reverso y auditoría.",
+    "lectura": [
+      "El administrador elige el movimiento original e indica el motivo de la corrección.",
+      "El servicio bloquea membresía y cuenta y comprueba si el movimiento ya fue reversado y si el saldo resultante es válido.",
+      "Si procede, registra la compensación vinculada al original y deja ambas operaciones en el historial."
+    ],
+    "alcance": "No se reversa un movimiento repetido, un reverso o una operación de una membresía desvinculada; tampoco se permite saldo negativo.",
+    "guion": "Corregir no significa borrar. El original y el compensatorio permiten reconstruir lo que pasó."
+  },
+  "S16": {
+    "resumen": "Cambiar la configuración de un producto genera una versión nueva sin reescribir las condiciones ya congeladas.",
+    "elementos": "Administrador de cooperativa, Livewire de productos, versión, criterios comerciales y auditoría.",
+    "lectura": [
+      "Se validan tasa, límites, plazo, documentos y disponibilidad bajo el rol de administración local.",
+      "Para un producto nuevo se guardan las condiciones iniciales; en una edición válida se bloquea e incrementa versión.",
+      "La auditoría registra las condiciones nuevas y, en una edición, conserva el contraste con las anteriores."
+    ],
+    "alcance": "Un cambio afecta nuevas solicitudes, no las condiciones congeladas ni los préstamos ya desembolsados.",
+    "guion": "Cambiar hoy la tasa de un producto no cambia lo que se ofreció ayer a una solicitud. Esa diferencia se conserva mediante la versión."
+  },
+  "S17": {
+    "resumen": "Calcula una cuota y un total estimados usando el producto vigente, sin registrar una solicitud.",
+    "elementos": "Socio o personal autorizado, pantalla de préstamos, CreditWorkflow, LoanService y producto activo.",
+    "lectura": [
+      "El usuario selecciona producto y envía monto y plazo para estimar la cuota.",
+      "Se valida el alcance y que monto y plazo estén dentro de los límites del producto activo.",
+      "El servicio calcula la cuota con capital, tasa mensual y plazo; la pantalla muestra la estimación."
+    ],
+    "alcance": "Si el importe o plazo no cumple se muestra el error. Simular no guarda una solicitud ni congela sus condiciones.",
+    "guion": "La simulación informa; el envío formal registra condiciones y empieza el trámite. El diagrama se detiene antes de ese envío."
+  },
+  "S18": {
+    "resumen": "La solicitud congela sus condiciones, el oficial evalúa y un administrador distinto decide; el desembolso queda fuera de esta secuencia.",
+    "elementos": "Socio, oficial, administrador, pantalla, controlador, CreditWorkflow, ScoreService y base de datos.",
+    "lectura": [
+      "Al enviar, se validan membresía, producto, monto, plazo y documentos. Se registra la solicitud y el score si existe un modelo vigente.",
+      "El oficial guarda su evaluación; el administrador comprueba permisos y estado antes de aprobar, rechazar o devolver.",
+      "Una devolución permite reenviar si se cumplen las validaciones. La aprobación deja la solicitud pendiente de desembolso."
+    ],
+    "alcance": "Ni el score ni el oficial aprueban automáticamente. La creación del préstamo y de las cuotas se explica en S20.",
+    "guion": "Tres momentos distintos: presentar, evaluar y decidir. La evidencia de cada rol queda registrada y la Caja actúa en un momento posterior."
+  },
+  "S19": {
+    "resumen": "Permite cancelar, con motivo y sin desembolsar, una solicitud de crédito elegible cuando existe una baja pendiente.",
+    "elementos": "Administrador, detalle de solicitud, CreditWorkflow, membresía, crédito y auditoría.",
+    "lectura": [
+      "El detalle consulta qué acciones están permitidas y comprueba que el crédito esté abierto y sin préstamo originado.",
+      "Si hay baja pendiente, administración confirma la cancelación e indica el motivo.",
+      "Bajo bloqueo se revalida el caso; si cumple, se conserva responsable, fecha y estado Cancelada."
+    ],
+    "alcance": "No cancela préstamos desembolsados; cancelar el crédito no aprueba la solicitud de desvinculación.",
+    "guion": "La cancelación resuelve una solicitud que no llegó a préstamo. No se debe confundir con liquidar un préstamo ya desembolsado."
+  },
+  "S20": {
+    "resumen": "Caja convierte una solicitud aprobada en un préstamo y genera su calendario de cuotas en una transacción.",
+    "elementos": "Cajero, controlador, CreditWorkflow, LoanService, solicitud, préstamo, cuotas y auditoría.",
+    "lectura": [
+      "Caja confirma. El sistema bloquea membresía y solicitud y verifica que esa persona no evaluó ni aprobó.",
+      "Revalida condiciones y documentos y, solo si corresponde, crea el préstamo activo con condiciones congeladas.",
+      "Por cada mes registra capital, interés y vencimiento; la pantalla enlaza el préstamo y se audita el desembolso."
+    ],
+    "alcance": "Una solicitud desembolsada no origina un segundo préstamo. Si falla la revalidación no se crean cuotas y se conserva la aprobación.",
+    "guion": "La aprobación no toca el calendario. Solo la confirmación de Caja, con todas las comprobaciones, origina el préstamo."
+  },
+  "S21": {
+    "resumen": "El pago ordinario se reparte entre cuotas pendientes sin recalcular el calendario.",
+    "elementos": "Caja, área de cobros, LoanService, préstamo, cuotas, pagos y auditoría.",
+    "lectura": [
+      "Localiza el préstamo; el importe y la clave de envío pasan al servicio.",
+      "Con préstamo y cuotas bloqueados, aplica el importe por cuota, primero a intereses y luego a capital.",
+      "Registra el saldo, los estados de cuotas, el pago con referencia y una instantánea para un posible reverso."
+    ],
+    "alcance": "Un pago puede ser parcial. Un reenvío devuelve el pago previo y, sin cuotas pendientes, se rechaza el cobro.",
+    "guion": "Esta modalidad paga el calendario que ya existe. Si la intención es reconstruirlo reduciendo capital, corresponde el abono."
+  },
+  "S22": {
+    "resumen": "El abono cubre lo exigible y aplica el excedente al capital, recalculando el calendario con la modalidad elegida.",
+    "elementos": "Caja, controlador de cobros, LoanService, LoanAmortization, cuotas exigibles y cuotas futuras.",
+    "lectura": [
+      "El servicio separa cuotas vencidas o de hoy del capital futuro y conserva el estado anterior.",
+      "Si el importe supera lo exigible y hay capital futuro, el excedente reduce la deuda principal.",
+      "Acortar plazo conserva la cuota regular; reducir cuota conserva el vencimiento final. Se guardan saldo, pago y auditoría."
+    ],
+    "alcance": "Si no hay capital futuro o el importe no supera lo exigible, no se recalcula. La instantánea facilita el reverso elegible.",
+    "guion": "Primero se cubre lo que ya vence. El dinero extra no se asigna a intereses futuros: reduce capital y cambia el calendario."
+  },
+  "S23": {
+    "resumen": "La liquidación anticipada cobra lo exigible y el capital futuro, sin cobrar intereses que aún no corresponden.",
+    "elementos": "Caja, cotización de abono, LoanService, LoanAmortization, préstamo y calendario.",
+    "lectura": [
+      "El servicio cotiza cuánto debe pagarse para liquidar si el préstamo activo tiene capital futuro.",
+      "Al confirmar, bloquea y vuelve a calcular importe vigente; aplica lo exigible y extingue el capital.",
+      "Ajusta el calendario futuro, guarda el préstamo como pagado y registra referencia, instantánea y auditoría."
+    ],
+    "alcance": "Sin capital futuro aplicable no se ofrece esta cotización. El monto de cierre no incluye los intereses futuros no devengados.",
+    "guion": "Liquidar no es pagar la suma de todas las cuotas futuras. Se cubre lo ya exigible y el capital que queda."
+  },
+  "S24": {
+    "resumen": "El administrador puede revertir el último pago elegible y restaurar el estado anterior sin borrar el pago.",
+    "elementos": "Administrador, controlador de cobros, LoanService, instantánea anterior, registro de reverso y auditoría.",
+    "lectura": [
+      "Se envían préstamo, pago y motivo; se valida que el pago pertenezca a ese préstamo.",
+      "Bajo bloqueo se verifica que sea el último no reversado, que tenga instantánea y que la membresía no esté desvinculada.",
+      "Se restaura calendario, saldo y estado y se escribe un reverso con referencia vinculada."
+    ],
+    "alcance": "Pagos anteriores, ya reversados o sin instantánea no son elegibles. La historia de cobros se mantiene.",
+    "guion": "El reverso recupera el estado anterior gracias a la instantánea, pero conserva la operación que originó la corrección."
+  },
+  "S25": {
+    "resumen": "Calcula y guarda un score con el modelo vigente, usando información local o consolidada según consentimiento.",
+    "elementos": "Socio o personal habilitado, módulo Scores, ScoreService, versión, identidad e indicadores.",
+    "lectura": [
+      "Se verifica una membresía activa autorizada y una versión vigente del modelo.",
+      "Con consentimiento se agregan indicadores de membresías activas; sin él se usan los de la membresía local.",
+      "Se conserva versión, instantánea y factores; si faltan datos se guarda un resultado sin puntaje, no un valor arbitrario."
+    ],
+    "alcance": "Sin modelo vigente se informa el error. No es una aprobación crediticia y no se exponen datos operativos de otras cooperativas.",
+    "guion": "El puntaje se puede explicar porque queda guardado qué modelo y qué alcance se usaron. Datos insuficientes no equivalen a riesgo cero."
+  },
+  "S26": {
+    "resumen": "El socio cambia el consentimiento y con ello qué resultados de score están visibles, sin borrar el historial.",
+    "elementos": "Socio, pantalla Scores, identidad, ScoreService, consentimiento y auditoría.",
+    "lectura": [
+      "Se valida que la membresía activa sea propia y se bloquea la identidad.",
+      "Autorizar guarda la fecha; revocar la elimina y oculta los consolidados. Solo se audita un cambio efectivo.",
+      "La consulta selecciona resultados consolidados desde la autorización o resultados locales en el alcance permitido."
+    ],
+    "alcance": "Revocar no borra cálculos. Autorizar no equivale a recalcular; la pantalla puede ofrecer hacerlo después.",
+    "guion": "El consentimiento cambia qué se agrega y qué se muestra. La evidencia histórica no se elimina al cambiar esa decisión."
+  },
+  "S27": {
+    "resumen": "Una corrección aprobada puede producir un nuevo cálculo de score sin sustituir el cálculo original.",
+    "elementos": "Socio, administrador, controlador de correcciones, solicitud, versión de score y auditoría.",
+    "lectura": [
+      "El socio describe la corrección y no puede abrir otra pendiente del mismo tipo.",
+      "Administración decide con motivo. El controlador verifica que la solicitud siga pendiente y guarda responsable y fecha.",
+      "Si se aprueba con membresía activa y modelo vigente, el servicio registra otro cálculo y lo enlaza a la auditoría."
+    ],
+    "alcance": "Rechazar o no cumplir las precondiciones no recalcula. Los datos de origen se corrigen por separado.",
+    "guion": "La resolución deja un motivo y, cuando procede, un score nuevo. El anterior sigue disponible como evidencia del cálculo que existía antes."
+  },
+  "S28": {
+    "resumen": "La cartera muestra totales de toda la selección y exporta el conjunto completo con filtros y auditoría.",
+    "elementos": "Administrador o auditor, ReportController, filtros, consulta, totales paginados y CSV.",
+    "lectura": [
+      "Envía criterios de socio o préstamo, fecha de desembolso y estado; el controlador valida el rango.",
+      "El servidor obtiene totales de toda la selección y devuelve la página visible con el saldo actual.",
+      "La exportación vuelve a usar los filtros, ordena la selección completa y audita report.exported."
+    ],
+    "alcance": "Fechas de desembolso no son fechas de reconstrucción histórica del saldo. Un filtro inválido impide la consulta o exportación.",
+    "guion": "La página visible es solo una vista. Los totales y el CSV se calculan sobre todos los préstamos que coinciden con el filtro."
+  },
+  "S29": {
+    "resumen": "El cuadre combina operaciones de la cooperativa por período y muestra entradas, salidas y neto.",
+    "elementos": "Administrador o auditor, CashReportController, depósitos, retiros, pagos, desembolsos, reversos y CSV.",
+    "lectura": [
+      "Valida fechas y usuario opcional; sin fechas usa el día actual.",
+      "Reúne las operaciones de Caja con su signo y calcula entradas, salidas y neto sobre la selección.",
+      "Si se exporta el CSV, mantiene los filtros y registra report.cash_exported."
+    ],
+    "alcance": "Presenta operaciones registradas; no confirma cuánto efectivo hay físicamente ni ejecuta conciliación bancaria.",
+    "guion": "Este reporte permite explicar el movimiento neto del período y rastrear las operaciones que lo componen, sin afirmar un arqueo físico."
+  },
+  "S30": {
+    "resumen": "Sigue el recorrido de una operación hasta que el administrador o auditor encuentra su evidencia en la bitácora.",
+    "elementos": "Operador, módulo de origen, AuditService, eventos, pantalla AuditLog y auditor.",
+    "lectura": [
+      "Una operación autorizada registra acción, actor, cooperativa, objeto y metadatos aplicables.",
+      "El administrador o auditor filtra la bitácora por acción, usuario y fechas.",
+      "La vista devuelve resultados paginados y muestra objeto o referencia si existe."
+    ],
+    "alcance": "El filtro inválido no devuelve resultados válidos. Consultar la bitácora no modifica los eventos.",
+    "guion": "La auditoría conecta una acción con su responsable y su evidencia. El flujo de consulta termina en una vista, no en una edición del historial."
+  },
+  "M01": {
+    "resumen": "Delimita a ORCODOM frente a socios, personal, administración de plataforma y servicios externos.",
+    "elementos": "Un único sistema al centro, actores a su alrededor y flujos de solicitudes, saldos, expedientes, informes y mensajes.",
+    "lectura": [
+      "Mira lo que entra desde el socio y el personal y lo que ORCODOM devuelve como estados, reportes o documentos.",
+      "Identifica al administrador de plataforma como actor distinto del personal de la cooperativa.",
+      "Ubica banco, reguladores y correo fuera del límite: representan intercambios del análisis, no operaciones internas."
+    ],
+    "alcance": "Vista de contexto. Las relaciones externas pueden ser simuladas o futuras: no hay transferencias reales ni remisiones regulatorias automáticas.",
+    "guion": "Antes de entrar a los módulos, mostramos qué queda dentro del producto y qué depende de los actores o servicios externos."
+  },
+  "M02": {
+    "resumen": "Descompone el sistema en procesos y almacenes lógicos para explicar de dónde vienen los datos y dónde se conservan.",
+    "elementos": "Procesos P1–P5, almacenes D1–D5 y tres actores principales: socio, empleado y auditor.",
+    "lectura": [
+      "Sigue la afiliación hacia identidad y membresías, y las operaciones de ahorro o crédito hacia sus almacenes.",
+      "Observa cómo los indicadores financieros y los vínculos autorizados llegan al proceso de score.",
+      "Identifica los eventos que alimentan auditoría y la salida de evidencia hacia el auditor."
+    ],
+    "alcance": "Un almacén lógico no es necesariamente una tabla física. Las flechas muestran datos, no el orden temporal de una ejecución.",
+    "guion": "El DFD no explica quién hizo clic primero. Explica qué datos usa cada proceso y cómo se conectan con el resto."
+  },
+  "M03": {
+    "resumen": "Muestra el ciclo de vida implementado de una solicitud de préstamo, incluida la devolución, la cancelación y el desembolso.",
+    "elementos": "Estados enviados, evaluados, devueltos, aprobados, rechazados, cancelados y desembolsados; las flechas son transiciones.",
+    "lectura": [
+      "El envío congela condiciones y la evaluación mueve el trámite hacia la decisión.",
+      "Desde evaluación se aprueba, rechaza o devuelve. Si se reenvía una devolución, vuelve a evaluación tras validar.",
+      "Solo Caja lleva la solicitud aprobada a desembolsada. La cancelación por baja requiere que no se haya originado el préstamo."
+    ],
+    "alcance": "Los estados pertenecen a la solicitud, no al préstamo ni a cada cuota. Aprobada y desembolsada son estados distintos.",
+    "guion": "Este diagrama permite contestar por qué no aparece cierto botón: la acción depende del estado actual y de la transición permitida."
+  },
+  "M04": {
+    "resumen": "Organiza las responsabilidades de la interfaz, los módulos de dominio y la persistencia, y muestra sus dependencias de diseño.",
+    "elementos": "Livewire, identidad, membresías, ahorros, crédito, score, documentos, auditoría, PostgreSQL, archivos protegidos y servicios de diseño.",
+    "lectura": [
+      "Parte de la interfaz web y sigue las dependencias a los módulos que atienden cada recorrido.",
+      "Distingue PostgreSQL para datos de negocio y el almacenamiento protegido para archivos.",
+      "Identifica eventos hacia auditoría y las dependencias propuestas para colas o integraciones simuladas."
+    ],
+    "alcance": "Es una vista de componentes, no un inventario de procesos desplegados. La presencia de colas o servicios externos no demuestra que estén operando.",
+    "guion": "Las pantallas no concentran todo. El diagrama separa las responsabilidades lógicas y muestra qué módulos conservan datos o generan evidencia."
+  },
+  "M05": {
+    "resumen": "Presenta los conceptos centrales del negocio y sus asociaciones sin depender de cómo se implementan en PostgreSQL.",
+    "elementos": "Persona, cooperativa, membresía, cuenta, movimiento, solicitud, préstamo, cuota, pago, score y evidencia.",
+    "lectura": [
+      "Una persona se vincula a cooperativas mediante membresías; no se debe confundir persona, cuenta de acceso y afiliación.",
+      "Desde membresía se llega a ahorros y crédito. La cuenta agrupa movimientos; el préstamo agrupa cuotas.",
+      "Lee las multiplicidades y composiciones como reglas conceptuales; contrástalas con las claves reales en el ER."
+    ],
+    "alcance": "No es el esquema físico. Conceptos como AsignacionRol o EvaluacionCredito no implican tablas separadas con esos nombres.",
+    "guion": "Aquí se modela el vocabulario del negocio. Para explicar los nombres de tablas, claves y restricciones, se pasa al ER físico."
+  },
+  "M06": {
+    "resumen": "El ER físico representa las tablas de negocio de PostgreSQL, sus claves y las cardinalidades principales.",
+    "elementos": "19 tablas en cuatro áreas; PK para clave primaria, FK para clave foránea, FK? para una referencia nullable y UQ para unicidad.",
+    "lectura": [
+      "Empieza por people, cooperatives y memberships: la identidad global y su relación con cada organización son distintas.",
+      "Sigue loan_applications → loans y la FK única que limita a un préstamo por solicitud. Luego ubica cuotas, pagos y reversos.",
+      "Lee también las FK de ahorro, desvinculación, documentos y score. Algunas referencias de cooperativa y actor se indican en la leyenda."
+    ],
+    "alcance": "No se muestran las ocho tablas técnicas de Laravel ni cada columna. El diccionario completa tipos, índices y reglas que el servicio impone.",
+    "guion": "El ER verifica la estructura real: una solicitud puede no tener préstamo, pero no puede originar dos. Las restricciones importantes se pueden ampliar en el SVG."
+  },
+  "M07": {
+    "resumen": "Explica conceptualmente cómo una versión de reglas y un conjunto de indicadores producen un score explicable y revisable.",
+    "elementos": "Identidad y membresías, indicadores, modelo versionado, cálculo, subpuntajes, factores, recomendaciones y derechos del socio.",
+    "lectura": [
+      "Sigue la membresía hacia indicadores y distingue las reglas versionadas del resultado que producen.",
+      "El cálculo agrupa subpuntajes y factores que ayudan a explicar el puntaje y la confianza.",
+      "Relaciona consulta, reclamación y consentimiento con el control del acceso y la revisión del resultado."
+    ],
+    "alcance": "Es un modelo conceptual: no supone una tabla por clase ni habilita destinatarios externos o vigencias no implementadas.",
+    "guion": "Un score no es solo un número: hay reglas identificables, datos de entrada y explicaciones; el socio también puede pedir revisión."
+  },
+  "M08": {
+    "resumen": "Dibuja el despliegue propuesto para la demostración y delimita navegador, servidor, almacenamiento y servicios externos.",
+    "elementos": "Navegador, proxy HTTPS, Laravel, PostgreSQL, trabajador de colas propuesto, archivos, respaldo y correo.",
+    "lectura": [
+      "El usuario entra por HTTPS al proxy; la aplicación recibe el tráfico interno.",
+      "Separa aplicación, datos y archivos; observa las rutas marcadas para respaldos y almacenamiento.",
+      "Identifica cola y correo como componentes de diseño y contrasta la figura con la configuración de producción."
+    ],
+    "alcance": "Es una propuesta: no prueba que exista un trabajador de colas, correo transaccional o almacenamiento externo en la demo. Ver compose.production.yaml y la guía de HTTPS para el entorno real.",
+    "guion": "Mostramos el límite entre Internet y los servicios privados. Luego distinguimos qué elementos forman parte del diseño y cuáles se ejecutan en el servidor de demostración."
+  }
+}

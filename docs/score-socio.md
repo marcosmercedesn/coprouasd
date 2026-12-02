@@ -155,7 +155,7 @@ La API comercial, los certificados externos y cualquier uso financiero real perm
 
 Presenta los actores, los límites del módulo y sus operaciones principales. La consulta por API y el certificado aparecen como evolución futura.
 
-![UC-D10 · Score financiero y consentimiento](../diagrams/score/casos-uso-score.png)
+![UC-D10 · Diagrama de casos de uso UML — Score financiero y consentimiento](../diagrams/score/casos-uso-score.svg)
 
 [Consultar fuente PlantUML](../diagrams/score/casos-uso-score.puml)
 
@@ -163,15 +163,15 @@ Presenta los actores, los límites del módulo y sus operaciones principales. La
 
 S25 distingue el cálculo local del consolidado; S26 muestra cómo el consentimiento determina qué resultados se pueden consultar. S27, en el [anexo UML](anexo-diagramas-uml.md), documenta la resolución de una corrección.
 
-![S25 · Calcular score local o consolidado](../diagrams/sequences/s25-calcular-score.png)
+![S25 · Diagrama de secuencia UML — Calcular score local o consolidado](../diagrams/sequences/s25-calcular-score.svg)
 
-![S26 · Autorizar o revocar la consolidación](../diagrams/sequences/s26-consentimiento-score.png)
+![S26 · Diagrama de secuencia UML — Autorizar o revocar la consolidación](../diagrams/sequences/s26-consentimiento-score.svg)
 
 ### 12.3 Clases conceptuales
 
 Representa la identidad global, las membresías, los indicadores, el modelo versionado, los cálculos y los mecanismos de control.
 
-![Clases conceptuales del score financiero](../diagrams/score/clases-score.png)
+![Diagrama de clases UML — Modelo conceptual del score financiero](../diagrams/score/clases-score.svg)
 
 [Consultar fuente PlantUML](../diagrams/score/clases-score.puml)
 

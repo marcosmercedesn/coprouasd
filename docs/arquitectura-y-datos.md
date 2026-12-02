@@ -18,7 +18,7 @@ Se propone un monolito modular web con procesamiento asíncrono para tareas desa
 - Documentos y notificaciones.
 - Reportes, auditoría y cumplimiento.
 
-![Diagrama de componentes](../diagrams/general/componentes.png)
+![Diagrama de componentes UML — Módulos y dependencias de ORCODOM](../diagrams/general/componentes.svg)
 
 ## 3. Capas
 
@@ -55,7 +55,7 @@ Controles requeridos:
 
 ## 6. Modelo conceptual
 
-![Clases de dominio](../diagrams/general/clases-dominio.png)
+![Diagrama de clases UML — Modelo conceptual del dominio](../diagrams/general/clases-dominio.svg)
 
 | Entidad | Responsabilidad y relaciones clave |
 |---|---|
@@ -80,7 +80,7 @@ El modelo muestra las 19 tablas de negocio del esquema `public` de PostgreSQL 17
 
 <figure class="physical-er">
   <img src="../diagrams/general/modelo-er.svg" alt="Diagrama entidad–relación físico de ORCODOM: identidad y membresía, ahorros, crédito y cobros, score y evidencia." />
-  <figcaption>Modelo entidad–relación físico de ORCODOM. Las cardinalidades indican lo que permite PostgreSQL.</figcaption>
+  <figcaption>Diagrama entidad–relación (ER) físico de ORCODOM. Las cardinalidades indican lo que permite PostgreSQL.</figcaption>
 </figure>
 
 ### Restricciones relevantes
@@ -114,7 +114,7 @@ El modelo muestra las 19 tablas de negocio del esquema `public` de PostgreSQL 17
 
 ## 10. Despliegue propuesto
 
-![Diagrama de despliegue](../diagrams/general/despliegue.png)
+![Diagrama de despliegue UML — Infraestructura propuesta para la demostración](../diagrams/general/despliegue.svg)
 
 La demostración futura podrá desplegarse en un VPS de DigitalOcean con proxy HTTPS, aplicación Laravel, trabajador de colas, PostgreSQL y almacenamiento de respaldos separado. Desarrollo y producción usarán secretos y bases independientes.
 

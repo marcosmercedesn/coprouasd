@@ -8,7 +8,7 @@ author:
 date: "23 de septiembre de 2026"
 lang: es-DO
 toc: true
-toc-depth: 1
+toc-depth: 3
 toc-title: "Índice general"
 ---
 

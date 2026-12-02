@@ -53,9 +53,6 @@ body {
 #title-block-header .date {
   margin: 0.35em 0;
 }
-#TOC {
-  break-after: page;
-}
 #TOC li {
   break-inside: avoid;
 }
@@ -133,11 +130,11 @@ img {
   margin: 1em auto;
   object-fit: contain;
 }
-figure:has(> img[src^="../diagrams/"]) {
+figure {
   margin: 1.2em 0;
   break-inside: avoid;
 }
-figure:has(> img[src^="../diagrams/"]) figcaption {
+figcaption {
   color: #52615c;
   font-size: 9pt;
   text-align: center;
@@ -151,20 +148,13 @@ figure.physical-er img {
   max-height: 24cm;
 }
 figure.evidence {
-  margin: 1.2em 0;
   break-before: page;
-  break-inside: avoid;
 }
 figure.evidence img {
   width: 100%;
   max-height: 17cm;
   margin: 0 auto 0.65em;
   border: 1px solid #ccd5d0;
-}
-figure.evidence figcaption {
-  color: #52615c;
-  font-size: 9pt;
-  text-align: center;
 }
 figure.evidence-mobile img {
   width: auto;
@@ -192,9 +182,7 @@ li {
   break-before: page;
   break-after: page;
 }
-#TOC::before {
-  content: "Contenido";
-  display: block;
+#TOC h2 {
   margin-bottom: 0.8em;
   color: #174f45;
   font-family: Georgia, serif;
@@ -205,4 +193,7 @@ li {
 #TOC ul {
   list-style: none;
   padding-left: 1em;
+}
+#TOC a {
+  text-decoration: underline;
 }

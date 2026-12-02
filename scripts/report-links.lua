@@ -1,16 +1,21 @@
 function Pandoc(doc)
   local chapters = {}
   local current
+  local chapter_id
   for _, block in ipairs(doc.blocks) do
     if block.t == 'Header' then
       if block.level == 1 then
         current = nil
+        chapter_id = block.identifier
         if not block.classes:includes('unlisted') then
           current = {}
           chapters[block.identifier] = current
         end
       elseif current then
         current[block.identifier] = true
+        if chapter_id == 'diccionario-de-datos' and block.level >= 3 then
+          block.classes:insert('unlisted')
+        end
       end
     end
   end

@@ -5,20 +5,28 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BUILD_DIR="$ROOT/.build"
 DIST_DIR="$ROOT/dist"
 MASTER="$BUILD_DIR/orcodom-trabajo-final.md"
+RAW_PDF="$BUILD_DIR/orcodom-trabajo-final.raw.pdf"
 
-for command_name in plantuml pandoc weasyprint; do
+for command_name in plantuml pandoc weasyprint python3; do
   if ! command -v "$command_name" >/dev/null 2>&1; then
     printf 'Falta la herramienta requerida: %s\n' "$command_name" >&2
     exit 1
   fi
 done
 
+if ! python3 -c 'import pypdf' >/dev/null 2>&1; then
+  printf 'Falta pypdf: ejecuta python3 -m pip install -r scripts/requirements-docs.txt\n' >&2
+  exit 1
+fi
+
 mkdir -p "$BUILD_DIR" "$DIST_DIR"
 
-plantuml -charset UTF-8 -failfast2 -tpng \
+diagrams=(
   "$ROOT"/diagrams/general/*.puml "$ROOT"/diagrams/score/*.puml \
   "$ROOT"/diagrams/use-cases/*.puml "$ROOT"/diagrams/sequences/*.puml
-plantuml -charset UTF-8 -failfast2 -tsvg "$ROOT/diagrams/general/modelo-er.puml"
+)
+plantuml -charset UTF-8 -failfast2 -tpng "${diagrams[@]}"
+plantuml -charset UTF-8 -failfast2 -tsvg "${diagrams[@]}"
 
 documents=(
   "$ROOT/docs/documento-maestro.md"
@@ -64,11 +72,12 @@ pandoc "$MASTER" \
   --from=gfm+yaml_metadata_block+implicit_figures+attributes \
   --standalone \
   --toc \
-  --toc-depth=1 \
+  --toc-depth=3 \
   --lua-filter="$ROOT/scripts/report-links.lua" \
   --resource-path="$ROOT:$ROOT/docs:$BUILD_DIR" \
   --css="$ROOT/docs/pdf.css" \
   --pdf-engine=weasyprint \
-  --output="$DIST_DIR/orcodom-trabajo-final.pdf"
+  --output="$RAW_PDF"
 
+python3 "$ROOT/scripts/report-pdf-links.py" "$RAW_PDF" "$DIST_DIR/orcodom-trabajo-final.pdf"
 printf 'Documento generado: %s\n' "$DIST_DIR/orcodom-trabajo-final.pdf"
