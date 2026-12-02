@@ -155,6 +155,8 @@ RF-010, RF-011, RF-012, RF-013, RF-016, RNF-004, RNF-012 y RNF-017.
 - **E2 - Información material vencida:** se devuelve a análisis.
 - **E3 - Excepción fuera de facultad:** se escala a un nivel superior.
 
+El diagrama siguiente refleja la implementación actual de los CU-08 a CU-10, no todos los pasos de la especificación. La aplicación congela las condiciones al enviar la solicitud. El socio consulta la decisión en el detalle y, si se aprueba, el desembolso queda pendiente.
+
 ![Secuencia de solicitud y aprobación](../diagrams/general/secuencia-solicitud-prestamo.png)
 
 ## 7. CU-12 Registrar pago de préstamo

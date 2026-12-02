@@ -1,33 +1,88 @@
 @startuml secuencia-solicitud-prestamo
 title ORCODOM - Secuencia de solicitud y aprobación de préstamo
 skinparam shadowing false
+hide footbox
 autonumber
 
 actor Socio
-boundary "Portal" as Portal
-control "Aplicación de crédito" as App
-control "Motor de políticas" as Politicas
-control "Servicio de score" as Score
-database "Repositorio" as DB
-actor Analista
-actor Aprobador
+actor "Oficial de crédito" as Oficial
+actor "Administrador\ncooperativo" as Admin
+boundary "Livewire: Loans" as Form
+control "CreditApplication\nController" as Detalle
+control "CreditWorkflow" as Flujo
+control "ScoreService" as Score
+database "Base de datos" as BD
 
-Socio -> Portal : presentarSolicitud(datos, documentos)
-Portal -> App : crearSolicitud(comando)
-App -> Politicas : validarAdmisión(producto, membresía)
-Politicas --> App : resultado
-App -> DB : guardar solicitud presentada
-App --> Portal : número y estado
-Analista -> App : abrir expediente
-App -> Score : consultarResultadoAutorizado(persona, finalidad)
-Score --> App : puntaje/confianza/factores
-App --> Analista : expediente y evaluación
-Analista -> App : registrarRecomendación(criterios)
-App -> DB : guardar evaluación e instantánea
-App --> Aprobador : tarea de decisión
-Aprobador -> App : decidir(aprobación, motivo)
-App -> Politicas : validarFacultadYSegregación()
-Politicas --> App : autorizado
-App -> DB : congelar condiciones y guardar decisión
-App --> Socio : notificar decisión
+group 1. Solicitud
+    Socio -> Form : Abre /prestamos y selecciona producto
+    note over Socio, Form
+        El oficial o el administrador también pueden registrar solicitudes.
+        La simulación de cuota es opcional; no crea una solicitud.
+    end note
+    Socio -> Form : Envía membresía, producto, monto, plazo y finalidad
+    Form -> Form : Verifica rol y valida campos
+    Form -> Flujo : submit(usuario, datos)
+    Flujo -> BD : Consulta membresía activa, producto activo\ny documentos de la membresía
+    Flujo -> Flujo : Verifica acceso, límites de monto y plazo,\ny documentos exigidos
+    note right of Flujo : Si falla la admisión, el formulario muestra\nlos errores y no se crea la solicitud.
+    Flujo -> BD : Comprueba si hay una versión de score activa y vigente
+    opt Hay una versión vigente
+        Flujo -> Score : calculate(persona)
+        Score --> Flujo : Resultado del cálculo
+    end
+    Flujo -> BD : Crea solicitud «submitted» con condiciones congeladas,\nscore si está disponible y recomendación; audita loan.submitted
+    Flujo --> Form : Solicitud registrada
+    Form --> Socio : Redirige al detalle («En evaluación»)
+end
+
+note over Oficial, Flujo
+    GET /prestamos/solicitudes/{id} muestra el expediente; POST registra la acción.
+    Cada transición bloquea la solicitud y verifica acceso, rol y estado.
+end note
+
+loop Repetir evaluación y decisión solo si se reenvía
+    group 2. Evaluación humana
+        Oficial -> Detalle : Abre expediente desde la bandeja
+        Detalle -> BD : Carga solicitud y documentos
+        Detalle --> Oficial : Muestra score registrado (si existe), recomendación y expediente
+        Oficial -> Detalle : Envía evaluación escrita (assess)
+        Detalle -> Flujo : transition(assess, evaluación)
+        Flujo -> BD : Guarda evaluación, oficial y fecha;\n«assessed» y auditoría loan.assessed
+        Detalle --> Oficial : Redirige al detalle («Pendiente de decisión»)
+    end
+
+    group 3. Decisión humana
+        Admin -> Detalle : Abre la solicitud evaluada desde la bandeja
+        Detalle -> BD : Carga solicitud, evaluación y documentos
+        Detalle --> Admin : Muestra expediente y acciones permitidas
+        Admin -> Detalle : Envía aprobar, rechazar o devolver con motivo
+        Detalle -> Flujo : transition(acción, motivo)
+        Flujo -> Flujo : Comprueba que el administrador\nno sea quien evaluó
+        alt Aprobar (approve)
+            Flujo -> Flujo : Revalida membresía activa, monto y plazo contra\ncondiciones congeladas, y documentos requeridos
+            note right of Flujo : Si falla la revalidación, el detalle\nmuestra errores y sigue «assessed».
+            Flujo -> BD : Guarda decisión «approved», motivo, autor y fecha;\naudita loan.approved
+        else Rechazar (reject)
+            Flujo -> BD : Guarda decisión «rejected» y audita loan.rejected
+        else Devolver para información (return)
+            Flujo -> BD : Guarda decisión «returned» y audita loan.returned
+        end
+        Detalle --> Admin : Redirige al detalle actualizado
+    end
+
+    Socio -> Detalle : Consulta su solicitud
+    Detalle --> Socio : Muestra el estado y el motivo
+    opt Solicitud devuelta y socio decide reenviar
+        Socio -> Detalle : Reenvía para evaluación (resubmit)
+        Detalle -> Flujo : transition(resubmit)
+        Flujo -> Flujo : Revalida membresía, condiciones y documentos
+        Flujo -> BD : Restablece «submitted», limpia evaluación y decisión;\naudita loan.submitted
+        Detalle --> Socio : Redirige al detalle («En evaluación»)
+    end
+end
+
+note over Admin, Flujo
+    Una solicitud aprobada queda «Pendiente de desembolso».
+    Caja desembolsa por separado; aprobar no crea el préstamo.
+end note
 @enduml

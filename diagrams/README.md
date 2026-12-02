@@ -12,7 +12,7 @@ PlantUML es la fuente editable oficial. Los PNG se generan con `scripts/build-do
 | `general/actividad-afiliacion.puml` | UML actividad | Describir afiliación y coincidencias. |
 | `general/actividad-ahorro.puml` | UML actividad | Describir un movimiento de ahorro. |
 | `general/actividad-prestamo.puml` | UML actividad/BPMN simplificado | Describir el proceso crediticio entre roles. |
-| `general/secuencia-solicitud-prestamo.puml` | UML secuencia | Realizar solicitud, evaluación y decisión. |
+| `general/secuencia-solicitud-prestamo.puml` | UML secuencia | Documentar la solicitud, evaluación y decisión implementadas; el desembolso es posterior. |
 | `general/estados-solicitud-prestamo.puml` | UML estados | Definir transiciones de la solicitud. |
 | `general/clases-dominio.puml` | UML clases | Representar conceptos y relaciones. |
 | `general/modelo-er.puml` | Entidad-relación | Proponer persistencia del núcleo. |
