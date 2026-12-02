@@ -14,6 +14,13 @@ class AccountAccess
         return route('password.setup', ['token' => Password::createToken($user), 'email' => $user->email]);
     }
 
+    public function revoke(User $user): void
+    {
+        $user->update(['active' => false]);
+        Password::deleteToken($user);
+        $this->invalidateSessions($user);
+    }
+
     public function invalidateSessions(User $user): void
     {
         $user->forceFill(['remember_token' => Str::random(60)])->save();

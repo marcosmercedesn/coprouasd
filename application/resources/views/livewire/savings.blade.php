@@ -21,6 +21,9 @@
                             <td>
                                 <strong>{{ $account->account_number }}</strong>
                                 <small><a class="text-link" href="{{ route('savings.show', $account) }}" aria-label="Ver detalle de la cuenta {{ $account->account_number }}">Ver detalle</a></small>
+                                @if($canOperate)
+                                    <small><a class="text-link" href="{{ route('savings.withdrawals.index', $account) }}" aria-label="Gestionar retiros de la cuenta {{ $account->account_number }}">Gestionar retiros</a></small>
+                                @endif
                             </td>
                             <td>
                                 <a class="text-link" href="{{ route('members.show', $account->membership) }}">{{ $account->membership->person->full_name }}</a>
@@ -56,7 +59,7 @@
                 <button class="button secondary" type="submit">Abrir ahorro ordinario</button>
             </form>
             <form wire:submit="post" class="panel stack">
-                <div><span class="eyebrow">Caja</span><h3>Registrar movimiento</h3></div>
+                <div><span class="eyebrow">Caja</span><h3>Registrar depósito</h3></div>
                 <label>Cuenta
                     <select wire:model="accountId">
                         <option value="">Selecciona</option>
@@ -65,15 +68,12 @@
                         @endforeach
                     </select>
                 </label>
-                <div class="two-cols">
-                    <label>Tipo<select wire:model="type"><option value="deposit">Depósito</option><option value="withdrawal">Retiro</option></select></label>
-                    <label>Monto<input wire:model="amount" type="number" step="0.01" min="0.01"></label>
-                </div>
+                <label>Monto<input wire:model="amount" type="number" step="0.01" min="0.01"></label>
                 <label>Concepto<input wire:model="description"></label>
-                @foreach(['accountId', 'type', 'amount', 'description'] as $field)
+                @foreach(['accountId', 'amount', 'description'] as $field)
                     @error($field)<p class="field-error" role="alert">{{ $message }}</p>@enderror
                 @endforeach
-                <button class="button primary" type="submit">Confirmar operación</button>
+                <button class="button primary" type="submit">Confirmar depósito</button>
             </form>
         </section>
     @endif

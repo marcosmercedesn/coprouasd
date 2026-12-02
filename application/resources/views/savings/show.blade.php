@@ -5,6 +5,9 @@
             <div class="button-group">
                 <a class="button ghost" href="{{ route('savings') }}"><i data-lucide="arrow-left"></i> Volver a ahorros</a>
                 <a class="button secondary" href="{{ route('pdf.statement', $account) }}"><i data-lucide="download"></i> Estado de cuenta PDF</a>
+                @if(auth()->user()->hasAnyRole('cooperative_admin', 'cashier'))
+                    <a class="button primary" href="{{ route('savings.withdrawals.index', $account) }}">Gestionar retiros</a>
+                @endif
             </div>
         </div>
 
@@ -48,7 +51,7 @@
                                 <td>{{ $account->currency }} {{ number_format($transaction->balance_after, 2) }}</td>
                                 <td>
                                     <a class="text-link" href="{{ route('pdf.savings.receipt', ['account' => $account, 'transaction' => $transaction]) }}">Comprobante PDF</a>
-                                    @if(auth()->user()->role === 'cooperative_admin' && ! $transaction->reversal_of_id && ! $transaction->reversal_exists)
+                                    @if(auth()->user()->role === 'cooperative_admin' && $account->membership->status !== 'withdrawn' && ! $transaction->reversal_of_id && ! $transaction->reversal_exists)
                                         <details class="disclosure">
                                             <summary>Reversar movimiento</summary>
                                             <form method="post" class="stack" action="{{ route('savings.reverse', ['account' => $account, 'transaction' => $transaction]) }}">

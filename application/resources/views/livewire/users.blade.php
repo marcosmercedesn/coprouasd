@@ -41,6 +41,7 @@
     </form>
     <section class="panel table-panel">
         <div class="panel-heading"><h3>Usuarios de la cooperativa</h3></div>
+        @error('userStatus')<p class="notice form-errors" role="alert">{{ $message }}</p>@enderror
         <div class="table-wrap">
             <table>
                 <thead><tr><th>Usuario</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead>

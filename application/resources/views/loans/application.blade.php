@@ -48,7 +48,7 @@
                 <h3>Próximo paso</h3>
                 <form method="post" action="{{ route('loans.applications.update', $application) }}" class="form-grid">
                     @csrf
-                    @if(array_intersect($actions, ['assess', 'approve', 'reject', 'return']))
+                    @if(array_intersect($actions, ['assess', 'approve', 'reject', 'return', 'cancel']))
                         <label class="span-2">{{ in_array('assess', $actions) ? 'Evaluación: ingresos, capacidad, obligaciones y garantías' : 'Motivo de la decisión' }}
                             <textarea name="reason" rows="4" minlength="8" maxlength="2000" required>{{ old('reason') }}</textarea>
                         </label>
@@ -60,7 +60,7 @@
                     @endif
                     <div class="form-actions">
                         @foreach($actions as $action)
-                            <button type="submit" name="action" value="{{ $action }}" class="button {{ $action === 'reject' ? 'danger' : 'primary' }}">{{ ['assess' => 'Enviar evaluación', 'approve' => 'Aprobar solicitud', 'reject' => 'Rechazar', 'return' => 'Devolver para información', 'disburse' => 'Confirmar desembolso', 'resubmit' => 'Reenviar para evaluación'][$action] }}</button>
+                            <button type="submit" name="action" value="{{ $action }}" class="button {{ in_array($action, ['reject', 'cancel']) ? 'danger' : 'primary' }}">{{ ['assess' => 'Enviar evaluación', 'approve' => 'Aprobar solicitud', 'reject' => 'Rechazar', 'return' => 'Devolver para información', 'disburse' => 'Confirmar desembolso', 'resubmit' => 'Reenviar para evaluación', 'cancel' => 'Cancelar por desvinculación'][$action] }}</button>
                         @endforeach
                     </div>
                 </form>

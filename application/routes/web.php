@@ -8,6 +8,7 @@ use App\Http\Controllers\LoanController;
 use App\Http\Controllers\LoanPaymentController;
 use App\Http\Controllers\MemberController;
 use App\Http\Controllers\MemberCorrectionController;
+use App\Http\Controllers\MemberDepartureController;
 use App\Http\Controllers\PasswordSetupController;
 use App\Http\Controllers\PdfController;
 use App\Http\Controllers\ReportController;
@@ -37,12 +38,16 @@ Route::middleware(['auth', EnsureActiveUser::class])->group(function () {
     Route::post('/salir', [AuthController::class, 'destroy'])->name('logout');
     Route::put('/preferencias/tema', [ThemeController::class, 'update'])->name('theme.update');
     Route::get('/dashboard', Dashboard::class)->name('dashboard');
+    Route::get('/socios/desvinculaciones', [MemberDepartureController::class, 'index'])->middleware('role:cooperative_admin,auditor')->name('members.departure.index');
     Route::middleware('role:platform_admin,cooperative_admin,loan_officer,cashier,auditor,member')->group(function () {
         Route::get('/socios', Members::class)->name('members');
         Route::get('/socios/{membership}', [MemberController::class, 'show'])->name('members.show');
     });
     Route::put('/socios/{membership}', [MemberController::class, 'update'])->middleware('role:cooperative_admin,platform_admin')->name('members.update');
     Route::post('/socios/{membership}/estado', [MemberController::class, 'changeStatus'])->middleware('role:cooperative_admin')->name('members.status');
+    Route::get('/socios/{membership}/desvinculacion', [MemberDepartureController::class, 'show'])->middleware('role:cooperative_admin,auditor,member')->name('members.departure.show');
+    Route::post('/socios/{membership}/desvinculacion', [MemberDepartureController::class, 'store'])->middleware('role:member')->name('members.departure.store');
+    Route::post('/socios/{membership}/desvinculacion/{departure}', [MemberDepartureController::class, 'resolve'])->middleware('role:cooperative_admin')->name('members.departure.resolve');
     Route::post('/socios/{membership}/correcciones', [MemberCorrectionController::class, 'store'])->middleware('role:member')->name('members.corrections.store');
     Route::post('/socios/{membership}/correcciones/{correction}', [MemberCorrectionController::class, 'resolve'])->middleware('role:cooperative_admin')->name('members.corrections.resolve');
     Route::post('/socios/{membership}/notas', [MemberController::class, 'storeNote'])->middleware('role:cooperative_admin,loan_officer')->name('members.notes.store');
@@ -51,6 +56,10 @@ Route::middleware(['auth', EnsureActiveUser::class])->group(function () {
         Route::get('/ahorros/{account}', [SavingsAccountController::class, 'show'])->name('savings.show');
         Route::get('/ahorros/{account}/estado.pdf', [PdfController::class, 'statement'])->name('pdf.statement');
         Route::get('/ahorros/{account}/movimientos/{transaction}/comprobante.pdf', [PdfController::class, 'savingsReceipt'])->name('pdf.savings.receipt');
+    });
+    Route::middleware('role:cooperative_admin,cashier')->group(function () {
+        Route::get('/ahorros/{account}/retiros', [SavingsAccountController::class, 'withdrawals'])->name('savings.withdrawals.index');
+        Route::post('/ahorros/{account}/retiros', [SavingsAccountController::class, 'withdraw'])->name('savings.withdrawals.store');
     });
     Route::post('/ahorros/{account}/movimientos/{transaction}/reversar', [SavingsAccountController::class, 'reverse'])->middleware('role:cooperative_admin')->name('savings.reverse');
     Route::middleware('role:cooperative_admin,loan_officer,cashier,auditor,member')->group(function () {

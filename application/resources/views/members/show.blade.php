@@ -6,7 +6,12 @@
                 <span class="eyebrow">{{ $membership->member_number }}</span>
                 <h2>{{ $person->full_name }}</h2>
             </div>
-            <a class="button ghost" href="{{ route('members') }}"><i data-lucide="arrow-left"></i> Volver a socios</a>
+            <div class="button-group">
+                <a class="button ghost" href="{{ route('members') }}"><i data-lucide="arrow-left"></i> Volver a socios</a>
+                @if(auth()->user()->hasAnyRole('cooperative_admin', 'auditor', 'member'))
+                    <a class="button secondary" href="{{ route('members.departure.show', $membership) }}">Desvinculación del socio</a>
+                @endif
+            </div>
         </div>
 
         <section class="panel">

@@ -11,9 +11,9 @@ class Membership extends Model
 {
     use BelongsToCooperative;
 
-    public const STATUS_LABELS = ['pending' => 'Pendiente de afiliación', 'active' => 'Activo', 'rejected' => 'Rechazada', 'suspended' => 'Suspendida', 'withdrawn' => 'Retirada'];
+    public const STATUS_LABELS = ['pending' => 'Pendiente de afiliación', 'active' => 'Activo', 'rejected' => 'Rechazada', 'suspended' => 'Suspendida', 'withdrawn' => 'Desvinculada'];
 
-    public const STATUS_TRANSITIONS = ['pending' => ['active', 'rejected'], 'active' => ['suspended', 'withdrawn'], 'suspended' => ['active', 'withdrawn']];
+    public const STATUS_TRANSITIONS = ['pending' => ['active', 'rejected'], 'active' => ['suspended'], 'suspended' => ['active']];
 
     protected $fillable = ['cooperative_id', 'person_id', 'member_number', 'status', 'joined_at', 'decision_reason'];
 
@@ -50,6 +50,16 @@ class Membership extends Model
     public function correctionRequests(): HasMany
     {
         return $this->hasMany(MemberCorrectionRequest::class);
+    }
+
+    public function departures(): HasMany
+    {
+        return $this->hasMany(MembershipDeparture::class);
+    }
+
+    public function canRequestDeparture(): bool
+    {
+        return in_array($this->status, ['active', 'suspended'], true);
     }
 
     public function notes(): HasMany

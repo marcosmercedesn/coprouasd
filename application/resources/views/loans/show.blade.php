@@ -90,7 +90,7 @@
                                 <td>
                                     @if($payment->reversal)
                                         <span class="badge warning">Reversado</span><small>{{ $payment->reversal->reference }}</small>
-                                    @elseif($payment->id === $latestPaymentId && $payment->before_payment)
+                                    @elseif($payment->id === $latestPaymentId && $payment->before_payment && $loan->application->membership->status !== 'withdrawn')
                                         <details class="disclosure">
                                             <summary>Reversar último pago</summary>
                                             <form method="post" class="stack" action="{{ route('loans.payments.reverse', ['loan' => $loan, 'payment' => $payment]) }}">

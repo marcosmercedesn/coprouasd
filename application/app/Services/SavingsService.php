@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Membership;
 use App\Models\SavingsAccount;
 use App\Models\SavingsTransaction;
 use Illuminate\Support\Facades\DB;
@@ -19,11 +20,12 @@ class SavingsService
         }
 
         return DB::transaction(function () use ($account, $type, $amount, $description, $submissionKey) {
-            $account = SavingsAccount::with('membership')->lockForUpdate()->findOrFail($account->id);
+            $membership = Membership::lockForUpdate()->findOrFail($account->membership_id);
+            $account = SavingsAccount::lockForUpdate()->findOrFail($account->id);
             if ($submissionKey && ($existing = $account->transactions()->where('submission_key', $submissionKey)->first())) {
                 return $existing;
             }
-            if ($account->status !== 'active' || $account->membership?->status !== 'active') {
+            if ($account->status !== 'active' || $membership->status !== 'active') {
                 throw ValidationException::withMessages(['accountId' => 'Solo se permiten movimientos en cuentas y membresías activas.']);
             }
             $signedAmount = $type === 'deposit' ? $amount : -$amount;
@@ -58,7 +60,11 @@ class SavingsService
     public function reverse(SavingsTransaction $original, string $reason): SavingsTransaction
     {
         return DB::transaction(function () use ($original, $reason) {
+            $membership = Membership::lockForUpdate()->findOrFail($original->account->membership_id);
             $account = SavingsAccount::query()->lockForUpdate()->findOrFail($original->savings_account_id);
+            if ($membership->status === 'withdrawn') {
+                throw ValidationException::withMessages(['transaction' => 'No se puede reversar un movimiento de un socio desvinculado.']);
+            }
             if ($original->reversal_of_id || $original->reversal()->exists()) {
                 throw ValidationException::withMessages(['transaction' => 'La operación ya fue reversada o es un reverso.']);
             }

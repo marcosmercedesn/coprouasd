@@ -14,8 +14,10 @@ class LoanApplication extends Model
 
     public const STATUS_LABELS = [
         'submitted' => 'En evaluación', 'assessed' => 'Pendiente de decisión', 'returned' => 'Requiere información',
-        'approved' => 'Pendiente de desembolso', 'rejected' => 'Rechazada', 'disbursed' => 'Desembolsada',
+        'approved' => 'Pendiente de desembolso', 'rejected' => 'Rechazada', 'disbursed' => 'Desembolsada', 'cancelled' => 'Cancelada',
     ];
+
+    public const OPEN_STATUSES = ['submitted', 'assessed', 'returned', 'approved'];
 
     protected $fillable = ['cooperative_id', 'membership_id', 'loan_product_id', 'decided_by', 'amount', 'term_months', 'purpose', 'status', 'score_snapshot', 'score_calculation_id', 'recommendation', 'decision_reason', 'decided_at', 'product_terms', 'assessed_by', 'assessment', 'assessed_at', 'disbursed_by'];
 

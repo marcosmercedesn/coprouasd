@@ -60,11 +60,16 @@ class Users extends Component
     {
         abort_unless(auth()->user()->role === 'cooperative_admin', 403);
         DB::transaction(function () use ($id, $audit, $access): void {
+            $user = $this->localUsers()->whereKeyNot(auth()->id())->findOrFail($id);
+            $membership = $user->role === 'member' ? Membership::where('person_id', $user->person_id)->lockForUpdate()->first() : null;
             $user = $this->localUsers()->whereKeyNot(auth()->id())->lockForUpdate()->findOrFail($id);
-            $user->update(['active' => ! $user->active]);
-            if (! $user->active) {
-                Password::deleteToken($user);
-                $access->invalidateSessions($user);
+            if ($user->active) {
+                $access->revoke($user);
+            } else {
+                if ($membership?->status === 'withdrawn') {
+                    throw ValidationException::withMessages(['userStatus' => 'No puedes reactivar el acceso de un socio desvinculado.']);
+                }
+                $user->update(['active' => true]);
             }
             $audit->record('user.status_changed', $user, ['active' => $user->active]);
         });

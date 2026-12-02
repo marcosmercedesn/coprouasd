@@ -18,7 +18,7 @@ class CreditWorkflow
     public function submit(User $user, int $membershipId, int $productId, string $amount, int $termMonths, string $purpose): LoanApplication
     {
         return DB::transaction(function () use ($user, $membershipId, $productId, $amount, $termMonths, $purpose): LoanApplication {
-            $membership = Membership::with('person')->where('status', 'active')->find($membershipId);
+            $membership = Membership::with('person')->where('status', 'active')->lockForUpdate()->find($membershipId);
             if (! $user->canViewMembership($membership)) {
                 throw ValidationException::withMessages(['membershipId' => 'Selecciona una membresía activa disponible para tu usuario.']);
             }
@@ -51,7 +51,9 @@ class CreditWorkflow
     public function transition(User $user, LoanApplication $application, string $action, ?string $reason): void
     {
         DB::transaction(function () use ($user, $application, $action, $reason): void {
-            $application = LoanApplication::with('membership')->lockForUpdate()->findOrFail($application->id);
+            $membership = Membership::lockForUpdate()->findOrFail($application->membership_id);
+            $application = LoanApplication::lockForUpdate()->findOrFail($application->id);
+            $application->setRelation('membership', $membership);
             abort_unless($user->canViewMembership($application->membership), 404);
             abort_unless(in_array($action, $this->actions($user, $application), true), 403);
 
@@ -75,6 +77,7 @@ class CreditWorkflow
                 'approve' => ['status' => 'approved', 'decision_reason' => $reason, 'decided_by' => $user->id, 'decided_at' => now()],
                 'return' => ['status' => 'returned', 'decision_reason' => $reason, 'decided_by' => $user->id, 'decided_at' => now()],
                 'reject' => ['status' => 'rejected', 'decision_reason' => $reason, 'decided_by' => $user->id, 'decided_at' => now()],
+                'cancel' => ['status' => 'cancelled', 'decision_reason' => $reason, 'decided_by' => $user->id, 'decided_at' => now()],
                 'resubmit' => ['status' => 'submitted', 'assessment' => null, 'assessed_by' => null, 'assessed_at' => null, 'decision_reason' => null, 'decided_by' => null, 'decided_at' => null],
             };
             $application->update($attributes);
@@ -84,13 +87,19 @@ class CreditWorkflow
 
     public function actions(User $user, LoanApplication $application): array
     {
-        return match (true) {
+        $actions = match (true) {
             $application->status === 'submitted' && $user->role === 'loan_officer' => ['assess'],
             $application->status === 'assessed' && $user->role === 'cooperative_admin' && $user->id !== $application->assessed_by => ['approve', 'return', 'reject'],
             $application->status === 'approved' && $user->role === 'cashier' && $application->decided_by !== null && $user->id !== $application->decided_by && $user->id !== $application->assessed_by && ! $application->loan()->exists() => ['disburse'],
             $application->status === 'returned' && $user->hasAnyRole('member', 'loan_officer', 'cooperative_admin') => ['resubmit'],
             default => [],
         };
+        if ($user->role === 'cooperative_admin' && in_array($application->status, LoanApplication::OPEN_STATUSES, true)
+            && ! $application->loan()->exists() && $application->membership->departures()->where('status', 'pending')->exists()) {
+            $actions[] = 'cancel';
+        }
+
+        return $actions;
     }
 
     public function simulate(LoanProduct $product, string $amount, int $termMonths): float

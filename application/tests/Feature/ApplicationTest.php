@@ -26,6 +26,7 @@ use App\Services\ScoreService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -145,6 +146,95 @@ class ApplicationTest extends TestCase
         $this->assertSame(0, Membership::where('cooperative_id', $other->id)->count());
     }
 
+    public function test_departure_requires_member_request_and_settlement_then_revokes_only_local_access(): void
+    {
+        $member = User::where('email', 'socio1@horizonte.test')->sole();
+        $admin = User::where('email', 'admin@horizonte.test')->sole();
+        $otherCooperative = Cooperative::where('slug', 'progreso')->sole();
+        Membership::create(['cooperative_id' => $otherCooperative->id, 'person_id' => $member->person_id, 'member_number' => 'SOC-COMPARTIDO', 'status' => 'active']);
+        $otherUser = User::factory()->create(['cooperative_id' => $otherCooperative->id, 'person_id' => $member->person_id, 'role' => 'member', 'active' => true]);
+        $token = Password::createToken($member);
+        $this->actingAs($member);
+        $membership = Membership::where('person_id', $member->person_id)->sole();
+        $account = $membership->savingsAccounts()->sole();
+        $application = $membership->loanApplications()->sole();
+        $page = route('members.departure.show', $membership);
+        $store = route('members.departure.store', $membership);
+        $reason = ['reason' => 'Solicito terminar mi membresía.'];
+
+        $this->get(route('members.show', $membership))->assertOk()->assertSee($page);
+        $this->get($page)->assertOk()->assertSeeText('Solicitar desvinculación');
+        $this->post($store, $reason)->assertRedirect($page);
+        $this->from($page)->post($store, $reason)->assertRedirect($page)->assertSessionHasErrorsIn('departure', ['reason']);
+        $departure = $membership->departures()->sole();
+        $resolve = route('members.departure.resolve', [$membership, $departure]);
+        $decision = ['status' => 'approved', 'confirmed' => '1', 'resolution' => 'Cuentas liquidadas y baja verificada.'];
+        $this->post($resolve, $decision)->assertForbidden();
+
+        $this->actingAs(User::where('email', 'admin@progreso.test')->sole())->get($page)->assertNotFound();
+        $this->get(route('members.departure.index'))->assertOk()->assertDontSee($page);
+        $this->post($resolve, $decision)->assertNotFound();
+
+        $this->actingAs($admin);
+        $this->post(route('members.status', $membership), ['status' => 'withdrawn', 'reason' => 'Baja sin revisión'])
+            ->assertSessionHasErrorsIn('membershipStatus', ['status']);
+        $this->get(route('members'))->assertOk()->assertSee(route('members.departure.index'));
+        $this->get(route('members.departure.index'))->assertOk()->assertSee($page);
+        $this->get($page)->assertOk()->assertSeeText('Liquida el saldo')->assertSeeText('Resuelve las solicitudes')
+            ->assertDontSeeText('Aprobar desvinculación');
+        $this->from($page)->post($resolve, $decision)->assertRedirect($page)->assertSessionHasErrorsIn('departure', ['status']);
+        $this->assertSame('pending', $departure->fresh()->status);
+        $this->assertTrue($member->fresh()->active);
+
+        $this->post(route('loans.applications.update', $application), ['action' => 'cancel', 'reason' => 'Cierre por solicitud de desvinculación.'])
+            ->assertRedirect(route('loans.applications.show', $application));
+        $this->assertSame('cancelled', $application->fresh()->status);
+        $withdrawal = app(SavingsService::class)->post($account, 'withdrawal', (float) $account->balance);
+        $this->get($page)->assertOk()->assertSeeText('Aprobar desvinculación');
+        $this->from($page)->post($resolve, ['confirmed' => null] + $decision)->assertRedirect($page)->assertSessionHasErrorsIn('departure', ['confirmed']);
+        $this->post($resolve, $decision)->assertRedirect($page)->assertSessionHasNoErrors();
+        $this->assertSame('withdrawn', $membership->fresh()->status);
+        $this->assertSame('approved', $departure->fresh()->status);
+        $this->assertSame($admin->id, $departure->fresh()->resolved_by);
+        $this->assertDatabaseHas('audit_events', ['action' => 'membership.departure_resolved', 'auditable_id' => $departure->id, 'user_id' => $admin->id]);
+        $this->assertFalse($member->fresh()->active);
+        $this->assertFalse(Password::tokenExists($member, $token));
+        $this->assertTrue($otherUser->fresh()->active);
+
+        Livewire::test(Users::class)->call('toggle', $member->id)->assertHasErrors('userStatus');
+        $this->post(route('savings.reverse', ['account' => $account, 'transaction' => $withdrawal]), ['reason' => 'Corrección posterior a la baja'])
+            ->assertSessionHasErrors('transaction');
+        $this->assertSame('0.00', $account->fresh()->balance);
+        $this->actingAs($member->fresh())->get('/dashboard')->assertRedirect(route('login'));
+        $this->actingAs($otherUser->fresh())->get('/dashboard')->assertOk();
+    }
+
+    public function test_departure_is_blocked_by_disbursed_debt_and_rejection_preserves_membership(): void
+    {
+        $member = User::where('email', 'socio1@horizonte.test')->sole();
+        $this->actingAs(User::where('email', 'admin@horizonte.test')->sole());
+        $membership = Membership::where('person_id', $member->person_id)->sole();
+        $loan = $this->disburseThroughWorkflow($membership->loanApplications()->sole());
+        $account = $membership->savingsAccounts()->sole();
+        app(SavingsService::class)->post($account, 'withdrawal', (float) $account->balance);
+
+        $page = route('members.departure.show', $membership);
+        $this->actingAs($member)->post(route('members.departure.store', $membership), ['reason' => 'Solicito terminar mi membresía.'])
+            ->assertRedirect($page);
+        $departure = $membership->departures()->sole();
+        $resolve = route('members.departure.resolve', [$membership, $departure]);
+        $this->actingAs(User::where('email', 'admin@horizonte.test')->sole());
+        $this->get($page)->assertOk()->assertSeeText('Liquida los préstamos con cuotas o saldos pendientes')
+            ->assertDontSeeText('Liquida el saldo de todas las cuentas de ahorro')->assertDontSeeText('Resuelve las solicitudes de préstamo');
+        $this->from($page)->post($resolve, ['status' => 'approved', 'confirmed' => '1', 'resolution' => 'Verificación de baja'])
+            ->assertRedirect($page)->assertSessionHasErrorsIn('departure', ['status']);
+        $this->post($resolve, ['status' => 'rejected', 'resolution' => 'Hay un préstamo activo que resolver.'])->assertRedirect($page);
+        $this->assertSame('active', $membership->fresh()->status);
+        $this->assertSame('rejected', $departure->fresh()->status);
+        $this->assertSame('active', $loan->fresh()->status);
+        $this->actingAs($member)->get($page)->assertOk()->assertSeeText('Hay un préstamo activo que resolver.');
+    }
+
     public function test_savings_are_immutable_and_reversed_with_a_new_entry(): void
     {
         $this->actingAs(User::where('email', 'admin@horizonte.test')->firstOrFail());
@@ -242,6 +332,82 @@ class ApplicationTest extends TestCase
 
         $this->actingAs(User::where('email', 'admin@progreso.test')->sole())->get(route('savings.show', $own))->assertNotFound();
         $this->actingAs(User::where('email', 'credito@horizonte.test')->sole())->get(route('savings.show', $own))->assertForbidden();
+    }
+
+    public function test_cashier_can_record_a_withdrawal_once_and_find_its_receipt_and_reversal_status(): void
+    {
+        $cashier = User::where('email', 'caja@horizonte.test')->sole();
+        $this->actingAs($cashier);
+        $account = SavingsAccount::oldest('id')->firstOrFail();
+        $deposit = $account->transactions()->sole();
+        $initialBalance = (float) $account->balance;
+        $detail = route('savings.show', $account);
+        $page = route('savings.withdrawals.index', $account);
+        $store = route('savings.withdrawals.store', $account);
+
+        $this->get(route('savings', ['search' => $account->account_number]))->assertOk()->assertSee($page);
+        $this->get($detail)->assertOk()->assertSee($page);
+        $form = $this->get($page)->assertOk()->assertSeeText('Confirmar retiro')
+            ->assertSeeText('DOP '.number_format($initialBalance, 2))->assertSeeText('Esta cuenta todavía no tiene retiros.');
+        $this->assertSame(1, preg_match('/name="submission_key" value="([^"]+)"/', $form->getContent(), $matches));
+        $data = ['amount' => '125.75', 'description' => 'Retiro de prueba en caja', 'submission_key' => $matches[1]];
+
+        $this->post($store, $data)->assertRedirect($page)->assertSessionHasNoErrors();
+        $withdrawal = $account->transactions()->where('type', 'withdrawal')->sole();
+        $this->post($store, $data)->assertRedirect($page)->assertSessionHas('success', "Este retiro ya fue registrado. Referencia: {$withdrawal->reference}.");
+        $this->assertSame($initialBalance - 125.75, (float) $account->fresh()->balance);
+        $this->assertSame($cashier->id, $withdrawal->user_id);
+        $this->assertDatabaseCount('audit_events', 1);
+        $this->assertDatabaseHas('audit_events', ['action' => 'savings.withdrawal', 'auditable_id' => $withdrawal->id]);
+        $receipt = route('pdf.savings.receipt', ['account' => $account, 'transaction' => $withdrawal]);
+        $this->get($page)->assertOk()->assertSee($receipt)->assertSeeText('Retiro de prueba en caja')
+            ->assertSeeText($withdrawal->reference)->assertDontSeeText($deposit->reference);
+        $this->get($receipt)->assertOk()->assertHeader('content-type', 'application/pdf');
+
+        $this->actingAs(User::where('email', 'admin@horizonte.test')->sole());
+        $this->post(route('savings.reverse', ['account' => $account, 'transaction' => $withdrawal]), ['reason' => 'Corrección de retiro en caja'])
+            ->assertRedirect($detail);
+        $this->get($page)->assertOk()->assertSeeText('Reversado')->assertSeeText($withdrawal->reference);
+        $this->assertSame($initialBalance, (float) $account->fresh()->balance);
+    }
+
+    public function test_withdrawals_do_not_change_the_balance_for_invalid_amounts_or_inactive_accounts(): void
+    {
+        $this->actingAs(User::where('email', 'caja@horizonte.test')->sole());
+        $account = SavingsAccount::oldest('id')->firstOrFail();
+        $initialBalance = $account->balance;
+        $page = route('savings.withdrawals.index', $account);
+        $store = route('savings.withdrawals.store', $account);
+        $data = ['submission_key' => (string) Str::uuid()];
+
+        $this->from($page)->post($store, $data + ['amount' => '1.001'])->assertRedirect($page)->assertSessionHasErrors('amount');
+        $this->from($page)->post($store, $data + ['amount' => number_format((float) $initialBalance + 0.01, 2, '.', '')])
+            ->assertRedirect($page)->assertSessionHasErrors(['amount' => 'El saldo disponible es insuficiente.']);
+        $account->update(['status' => 'closed']);
+        $this->get($page)->assertOk()->assertSeeText('Solo se permiten retiros en cuentas y membresías activas.')
+            ->assertDontSeeText('Confirmar retiro');
+        $this->from($page)->post($store, $data + ['amount' => '1'])->assertRedirect($page)->assertSessionHasErrors('accountId');
+        $this->assertSame($initialBalance, $account->fresh()->balance);
+        $this->assertFalse($account->transactions()->where('type', 'withdrawal')->exists());
+    }
+
+    public function test_withdrawals_exclude_members_and_accounts_in_other_cooperatives(): void
+    {
+        $member = User::where('email', 'socio1@horizonte.test')->sole();
+        $this->actingAs($member);
+        $account = SavingsAccount::whereHas('membership', fn ($query) => $query->where('person_id', $member->person_id))->sole();
+        $page = route('savings.withdrawals.index', $account);
+        $store = route('savings.withdrawals.store', $account);
+        $data = ['amount' => '1', 'submission_key' => (string) Str::uuid()];
+
+        $this->get(route('savings.show', $account))->assertOk()->assertDontSee($page);
+        $this->get($page)->assertForbidden();
+        $this->post($store, $data)->assertForbidden();
+
+        $this->actingAs(User::where('email', 'admin@progreso.test')->sole());
+        $this->get($page)->assertNotFound();
+        $this->post($store, $data)->assertNotFound();
+        $this->assertDatabaseMissing('savings_transactions', ['savings_account_id' => $account->id, 'type' => 'withdrawal']);
     }
 
     public function test_score_is_versioned_and_explainable(): void

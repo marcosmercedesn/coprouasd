@@ -7,6 +7,7 @@ use App\Models\Loan;
 use App\Models\LoanApplication;
 use App\Models\LoanPaymentMode;
 use App\Models\LoanPaymentReversal;
+use App\Models\Membership;
 use App\Models\Payment;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -170,7 +171,11 @@ class LoanService
         abort_unless(auth()->user()?->hasAnyRole('cooperative_admin'), 403);
 
         return DB::transaction(function () use ($loan, $payment, $reason): LoanPaymentReversal {
+            $membership = Membership::lockForUpdate()->findOrFail($loan->application->membership_id);
             $loan = Loan::lockForUpdate()->findOrFail($loan->id);
+            if ($membership->status === 'withdrawn') {
+                throw ValidationException::withMessages(['reversal' => 'No se puede reversar un pago de un socio desvinculado.']);
+            }
             $latest = $loan->payments()->whereDoesntHave('reversal')->latest('id')->first();
             if (! $latest || $latest->id !== $payment->id || ! $latest->before_payment) {
                 throw ValidationException::withMessages(['reversal' => 'Solo se puede reversar el último pago no reversado con un calendario anterior registrado.']);

@@ -30,8 +30,8 @@ class CreditApplicationController extends Controller
     public function update(Request $request, LoanApplication $application, CreditWorkflow $workflow): RedirectResponse
     {
         $data = $request->validate([
-            'action' => ['required', Rule::in(['assess', 'approve', 'reject', 'return', 'disburse', 'resubmit'])],
-            'reason' => ['required_if:action,assess,approve,reject,return', 'nullable', 'string', 'min:8', 'max:2000'],
+            'action' => ['required', Rule::in(['assess', 'approve', 'reject', 'return', 'disburse', 'resubmit', 'cancel'])],
+            'reason' => ['required_if:action,assess,approve,reject,return,cancel', 'nullable', 'string', 'min:8', 'max:2000'],
         ], [
             'reason.required_if' => 'Indica el motivo o el resultado de la evaluación.',
             'reason.min' => 'Escribe al menos 8 caracteres.',

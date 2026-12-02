@@ -1,5 +1,15 @@
 <div class="stack-lg">
-    <div class="toolbar"><div class="search"><i data-lucide="search"></i><input wire:model.live.debounce.300ms="search" placeholder="Buscar por nombre o documento" aria-label="Buscar socios"></div>@if(auth()->user()->hasAnyRole('cooperative_admin'))<button class="button primary" wire:click="$toggle('showForm')"><i data-lucide="user-plus"></i> Nueva afiliación</button>@endif</div>
+    <div class="toolbar">
+        <div class="search"><i data-lucide="search"></i><input wire:model.live.debounce.300ms="search" placeholder="Buscar por nombre o documento" aria-label="Buscar socios"></div>
+        <div class="button-group">
+            @if(auth()->user()->hasAnyRole('cooperative_admin', 'auditor'))
+                <a class="button secondary" href="{{ route('members.departure.index') }}">Desvinculaciones</a>
+            @endif
+            @if(auth()->user()->role === 'cooperative_admin')
+                <button class="button primary" wire:click="$toggle('showForm')"><i data-lucide="user-plus"></i> Nueva afiliación</button>
+            @endif
+        </div>
+    </div>
     @if($showForm)
         <section class="panel">
             <div class="panel-heading"><h3>Nueva solicitud de afiliación</h3></div>
